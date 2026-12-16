@@ -1,0 +1,7 @@
+Vendored third-party builds (pinned, unmodified):
+- stellar-sdk.min.js — @stellar/stellar-sdk 17.5.0 (Apache-2.0, Stellar
+  Development Foundation), official dist UMD bundle from the npm tarball.
+  (13.3.0 was replaced 14 Dec 2026: it failed on current testnet XDR with
+  "Bad union switch: 4" during UI create.)
+- freighter-api.mjs — @stellar/freighter-api 4.1.0 (Apache-2.0), jsDelivr +esm bundle.
+- qrcode.js — qrcode-generator 1.4.4 by Kazuhiko Arase (MIT, header in file).

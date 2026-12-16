@@ -1,0 +1,594 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Claim money sent to you with TitipKlaim: open the link, enter the PIN, funds land in a fresh Stellar wallet.">
+<meta name="theme-color" content="#0b3d2e">
+<meta property="og:title" content="Claim — TitipKlaim">
+<meta property="og:description" content="Claim money sent to you with TitipKlaim: open the link, enter the PIN, funds land in a fresh Stellar wallet.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b3d2e%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 font-weight=%27800%27 text-anchor=%27middle%27 fill=%27%23e8a13a%27%3ET%3C/text%3E%3C/svg%3E">
+<title>Claim — TitipKlaim</title>
+<link rel="stylesheet" href="app.css"><link rel="modulepreload" href="activation.js"><link rel="modulepreload" href="asset.js"><link rel="modulepreload" href="clipboard.js"><link rel="modulepreload" href="demo.js"><link rel="modulepreload" href="history.js"><link rel="modulepreload" href="i18n.js"><link rel="modulepreload" href="moveout.js"><link rel="modulepreload" href="pinloss.js"><link rel="modulepreload" href="preflight.js"><link rel="modulepreload" href="race.js"><link rel="modulepreload" href="rescue.js"><link rel="modulepreload" href="resume.js"><link rel="modulepreload" href="stellar.js"><link rel="modulepreload" href="storage.js"><script src="boot.js"></script></head><body><main>
+<header class="brand"><div class="mark">T</div><h1 data-i18n="title">Claim your money</h1></header>
+<p class="small" style="text-align:right"><button id="lang-toggle" class="ghost small" type="button">Bahasa Indonesia</button></p>
+<p class="lede" id="info">Reading your claim link…</p>
+
+<section class="card" id="rescue-card" hidden>
+  <h2 data-i18n="rescueTitle">Have a claim link or voucher?</h2>
+<p class="small" data-i18n="rescueBody">Paste the link the sender sent you.</p>
+  <label><span data-i18n="rescueLabel">Claim link</span>
+    <textarea id="rescue-input" rows="3" spellcheck="false"
+      placeholder="Paste the full link here (it contains #t. or #d.)"></textarea></label>
+  <div class="row">
+    <button id="rescue-go" type="button" data-i18n="rescueGo">Open my claim</button>
+    <button id="rescue-scan" class="ghost" type="button" hidden data-i18n="rescueScan">Scan voucher QR</button>
+  </div>
+  <video id="rescue-video" playsinline muted hidden
+    style="width:100%;border-radius:12px;margin-top:10px"></video>
+  <p id="rescue-msg" class="msg" aria-live="polite"></p>
+</section>
+
+<div class="walletless" id="resume-note" hidden aria-live="polite"></div>
+<button id="resume-restore" class="ghost" hidden>Restore my wallet from this device</button>
+<section class="card" id="claim-card" hidden>
+  <div class="big-amount" id="amount">—</div>
+  <p class="small" id="meta"></p>
+  <p id="countdown" class="countdown" aria-live="off"></p>
+  <div class="walletless" id="walletless" hidden aria-live="polite"></div>
+  <div class="demo-hint" id="demo-hint" hidden><b>Demo simulation.</b>
+  PIN <code>654321</code> — try a wrong PIN first, it is rejected. In real
+  use the sender tells the PIN separately; it is never in the link.</div>
+  <label><span data-i18n="pinLabel">PIN or claim code from the sender</span>
+    <input id="pin" type="password" autocomplete="off" maxlength="20" placeholder="PIN or XXXX-XXXX-XXXX"></label>
+  <div id="wallet-choice">
+    <button id="go" data-i18n="claimNew">Claim to a new wallet for me</button>
+    <button id="go-freighter" class="ghost" data-i18n="claimFreighter">Claim to my Freighter wallet instead</button>
+  </div>
+  <button id="retry-reveal" hidden data-i18n="retryReveal">Retry final step (reveal)</button>
+  <p id="out" class="msg" aria-live="polite"></p>
+  <ol class="steps" id="steps">
+    <li data-step="pin" data-i18n="stepPin">Enter the PIN from the sender</li>
+    <li data-step="wallet" data-i18n="stepWallet">Your wallet is created &amp; funded</li>
+    <li data-step="commit" data-i18n="stepCommit">Claim is bound to your wallet (commit)</li>
+    <li data-step="wait" data-i18n="stepWait">Short safety wait — 2 ledgers</li>
+    <li data-step="reveal" data-i18n="stepReveal">Money lands in your wallet (reveal)</li>
+  </ol>
+  <div class="secret-box" id="no-wallet">
+    <b data-i18n="noWalletTitle">No wallet yet? That's fine.</b><br>
+    <span data-i18n="noWalletBody"></span>
+  </div>
+  <div id="done" hidden>
+    <div class="secret-box" id="backup" hidden>
+      <b data-i18n="saveSecret">Save your wallet secret</b> — this is the only key to your money.
+      Anyone with it can spend the balance; without it nobody can recover it.<br>
+      <code id="backup-secret"></code><br>
+      <div class="row">
+        <button id="copy-backup" class="ghost small" data-i18n="copySecret">Copy secret</button>
+        <button id="dl-backup" class="ghost small" data-i18n="downloadBackup">Download backup</button>
+      </div>
+      <label class="small"><input type="checkbox" id="backup-confirmed">
+        <span data-i18n="backupConfirm">I saved the secret somewhere safe (not only on this tab).</span></label>
+    </div>
+    <div class="secret-box" id="moveout" hidden>
+      <b data-i18n="moveOutTitle">Use your money — send it to another wallet</b><br>
+      <span class="small" data-i18n="moveOutBody"></span>
+      <label><span data-i18n="moveDest">Destination wallet address (G…)</span>
+        <input id="move-dest" autocomplete="off" spellcheck="false" placeholder="G…"></label>
+      <label><span data-i18n="moveAmount">Amount (blank = all spendable)</span>
+        <input id="move-amount" inputmode="decimal" autocomplete="off" placeholder=""></label>
+      <label class="small"><input type="checkbox" id="move-close">
+        <span data-i18n="moveClose">Send everything and close this wallet</span></label>
+      <div class="row">
+        <button id="move-preview" class="ghost small" type="button" data-i18n="movePreview">Check destination &amp; preview</button>
+        <button id="move-send" class="small" type="button" disabled data-i18n="moveSend">Send now</button>
+      </div>
+      <p id="move-msg" class="msg" aria-live="polite"></p>
+    </div>
+    <p class="small">Your address:<br><code id="done-addr"></code></p>
+    <p class="small" id="activation-txs"></p>
+    <a id="receipt-wa" target="_blank" rel="noopener" hidden><button class="ghost small" type="button">Send receipt via WhatsApp</button></a>
+  </div>
+<p class="small" data-i18n="pinNote">A copied link without the PIN cannot claim.</p>
+<div class="secret-box" id="pinloss-card">
+  <b id="pinloss-title">Forgot your PIN, or someone copied your QR?</b>
+  <div class="row">
+    <button id="pinloss-forgot" class="ghost small" type="button">I forgot my PIN</button>
+    <button id="pinloss-copied" class="ghost small" type="button">Someone copied my QR/link</button>
+  </div>
+  <label class="small"><input type="checkbox" id="pinloss-pin-leaked">
+    <span id="pinloss-leaked-label">They may also have my PIN</span></label>
+  <ol class="steps" id="pinloss-steps" hidden></ol>
+</div>
+</section>
+<footer><a href="index.html" data-i18n="footerSend">Send money with TitipKlaim</a> · <span data-i18n="footerNote">Stellar testnet demo, no real funds.</span></footer>
+</main>
+<script type="module">
+import {loadClaims,saveClaims,ledgerNow,decryptPayload,commitment,commitHash,
+  freshAddress,parseFragment,MIN_COMMIT_AGE} from './demo.js';
+import {unpackPayload,activationAction} from './activation.js';
+import {copyWithFeedback} from './clipboard.js';
+import {safeGet,safeSet,safeRemove} from './storage.js';
+import * as S from './stellar.js';
+import {formatCountdown,urgency,secondsLeftFromLedgers,waReceiptText,waLink,friendlyError} from './history.js';
+import {parseClaimInput,claimFragment,rescueError} from './rescue.js';
+import {pickLang,t} from './i18n.js';
+import {assetBySac,trustlineStatus} from './asset.js';
+import {backupGuard,restoreDecision} from './moveout.js';
+import {xlmToStroopsExact} from './preflight.js';
+import {claimRaceGate} from './race.js';
+import {resumeKey,makeJournal,parseJournal,openJournal,resumeDecision} from './resume.js';
+import {pinLossRoute,pinLossText} from './pinloss.js';
+const $=id=>document.getElementById(id);
+let lang=pickLang(location.search,safeGet('local','tk-lang'),navigator.language);
+function applyLang(){document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(lang,el.dataset.i18n));
+ $('rescue-input').placeholder=t(lang,'rescuePlaceholder');
+ $('lang-toggle').textContent=lang==='id'?'English':'Bahasa Indonesia';}
+$('lang-toggle').onclick=()=>{lang=lang==='id'?'en':'id';safeSet('local','tk-lang',lang);applyLang();paintPinLoss();init();};
+applyLang();
+const frag=parseFragment(location.hash);
+const contractId=frag?.mode==='v'?S.CONTRACT_ID:S.LEGACY_CONTRACT_ID; // v=v3 cancel escrow, t=legacy v2
+const out=$('out');
+// PIN-loss / copied-QR recovery (SISIR47): route from live status +
+// link mode + wrong attempts; guidance only, never a lockout.
+let wrongPinAttempts=0;
+function showPinLoss(concern){
+  const r=pinLossRoute({status:onChain?.status??(frag?.mode==='d'?'open':null),
+    mode:frag?.mode,concern,wrongAttempts:wrongPinAttempts,
+    pinAlsoLeaked:$('pinloss-pin-leaked').checked});
+  const ol=$('pinloss-steps');ol.hidden=false;
+  ol.innerHTML=r.steps(lang).map(x=>`<li class="done">${x}</li>`).join('');
+  ol.scrollIntoView({block:'center'});return r;}
+function paintPinLoss(){const tx=pinLossText(lang);
+  $('pinloss-title').textContent=tx.title;
+  $('pinloss-forgot').textContent=tx.forgotBtn;
+  $('pinloss-copied').textContent=tx.copiedBtn;
+  $('pinloss-leaked-label').textContent=lang==='id'
+    ?'Mereka mungkin juga punya PIN saya':'They may also have my PIN';}
+$('pinloss-forgot').onclick=()=>showPinLoss('pin-lost');
+$('pinloss-copied').onclick=()=>showPinLoss('qr-copied');
+paintPinLoss();
+let onChain=null, pending=null, claimAsset=null; // pending={secret,wallet,commitLedger} for reveal retry
+
+function step(name,state){const li=document.querySelector(`[data-step="${name}"]`);
+  if(li)li.className=state;}
+function fail(e){out.className='msg err';out.textContent=friendlyError(e.message??String(e));}
+function say(t){out.className='msg';out.textContent=t;}
+// Expiry-race gate (SISIR16): fresh chain state before any money
+// moves — activation float is never spent on a claim that can no
+// longer commit (expiry-1/expiry), was already claimed by another
+// holder of the same envelope, or already refunded.
+const RACE_I18N={'too-late-to-start':'raceTooLate','expired-refund-to-sender':'raceExpired',
+ 'already-claimed':'raceClaimed','already-refunded':'raceRefunded','already-cancelled':'raceCancelled',
+ 'unknown-chain-state':'raceUnknown','deadline-very-close':'raceClose',
+ 'last-ledger-to-commit':'raceLastCommit','last-ledger-to-reveal':'raceLastReveal',
+ 'commit-window-passed':'raceWindowPassed','commit-too-fresh':'raceTooFresh'};
+async function freshGate(phase,commitLedger=null){
+  let claim,now;
+  try{[claim,now]=await Promise.all([S.getOnChain(frag.claimId,contractId),S.latestLedger()]);}
+  catch{const e=new Error(t(lang,'raceUnknown'));e.raceReason='unknown-chain-state';throw e;}
+  if(!claim){const e=new Error(t(lang,'raceUnknown'));e.raceReason='unknown-chain-state';throw e;}
+  onChain=claim;
+  const gate=claimRaceGate({status:claim.status,nowLedger:now,
+    expiryLedger:claim.expiryLedger,phase,commitLedger});
+  if(gate.verdict==='block'){const e=new Error(t(lang,RACE_I18N[gate.reason]||'raceUnknown'));
+    e.raceReason=gate.reason;throw e;}
+  if(gate.verdict==='warn')say(t(lang,RACE_I18N[gate.reason]||'raceClose'));
+  return gate;}
+
+// Resumable claim journal (SISIR22): wallet secret encrypted with the
+// claim secret in localStorage, stage metadata plaintext. Tab death
+// after activation/commit resumes the SAME wallet; no second float.
+const journalNow=()=>frag&&frag.mode!=='d'
+  ?parseJournal(safeGet('local',resumeKey(frag.mode,frag.claimId)),frag.mode,frag.claimId):null;
+async function saveJournal(stage,wallet,claimSecretHex,extra={}){
+  if(!wallet?.secret)return;
+  try{safeSet('local',resumeKey(frag.mode,frag.claimId),JSON.stringify(
+    await makeJournal({mode:frag.mode,claimId:frag.claimId,address:wallet.address,
+      walletSecret:wallet.secret,claimSecretHex,stage,...extra})));}catch{}}
+const clearJournal=()=>safeRemove('local',resumeKey(frag.mode,frag.claimId));
+let countdownTimer=null;
+function startCountdown(secondsLeft){
+  const el=$('countdown');let left=Math.floor(secondsLeft);
+  const paint=()=>{el.className='countdown '+urgency(left);
+    el.textContent=left>0?t(lang,'countdownLeft',{time:formatCountdown(left)}):t(lang,'countdownDone');
+    if(left<=0){$('go').disabled=true;$('go-freighter').disabled=true;$('pin').disabled=true;
+      clearInterval(countdownTimer);}};
+  paint();clearInterval(countdownTimer);
+  countdownTimer=setInterval(()=>{left--;paint();},1000);}
+function showReceipt(amount,txUrl='',asset='XLM'){
+  const a=$('receipt-wa');a.hidden=false;
+  a.href=waLink(waReceiptText({amount,claimId:frag.claimId,txUrl,asset}));}
+async function init(){
+  if(!frag){$('info').textContent=t(lang,'missingLink');$('rescue-card').hidden=false;return;}
+  if(frag.mode==='d'){
+    const c=loadClaims()[frag.claimId];
+    if(!c){$('info').textContent='Demo claim not found on this device. Create it on the send page first (demo claims live in this browser).';return;}
+    $('info').textContent=c.status!=='open'?`This demo claim is already ${c.status}.`
+      :t(lang,'someoneLeftDemo');
+    const demoAsset=c.asset||'XLM';
+    $('amount').textContent=`${c.amount} ${demoAsset}`;
+    $('meta').textContent=`Demo claim #${c.id} · status ${c.status} · simulation`;
+    if(demoAsset!=='XLM'){
+      $('no-wallet').innerHTML=`<b>${t(lang,'noWalletTitle')}</b><br>`+
+        t(lang,'stablecoinNote',{asset:demoAsset});
+      const wl=$('walletless');wl.hidden=false;
+      wl.innerHTML=`<b>${t(lang,'demoBeforeTitle')}</b><div class="chips">`+
+        `<span class="chip bad">${t(lang,'demoNoWallet')}</span>`+
+        `<span class="chip bad">${t(lang,'demoNoXlm')}</span>`+
+        `<span class="chip bad">${t(lang,'demoNoTrustline',{asset:demoAsset})}</span></div>`+
+        `<span class="small">${t(lang,'demoActivating',{asset:demoAsset}).replace('…',' — after you enter the PIN.')}</span>`;
+    }
+    $('demo-hint').hidden=false;
+    $('claim-card').hidden=false;$('go-freighter').hidden=true;
+    if(c.status==='open')startCountdown(c.expiryLedger-ledgerNow());
+    if(c.status!=='open'){$('go').disabled=true;}
+    step('pin','now');return;
+  }
+  $('info').textContent=t(lang,'checking');
+  // Journal banner shows even if the chain read fails (network loss is
+  // exactly when the recipient needs to know the claim is saved here).
+  const earlyJournal=journalNow();
+  if(earlyJournal){const rn=$('resume-note');rn.hidden=false;
+    rn.innerHTML=`<b>Saved claim on this device</b> (stage: ${earlyJournal.stage}, wallet ${earlyJournal.address.slice(0,6)}…${earlyJournal.address.slice(-4)}). Checking the chain — if the network is down, reload when it returns; nothing is lost and activation will not be spent twice.`;}
+  try{
+    const [claim,now]=await Promise.all([S.getOnChain(frag.claimId,contractId),S.latestLedger()]);
+    if(!claim){$('info').textContent=t(lang,'notFound');return;}
+    onChain=claim;
+    claimAsset=assetBySac(claim.token);
+    $('amount').textContent=`${S.stroopsToXlm(claim.amountStroops)} ${claimAsset?.code??'?'}`;
+    if(claimAsset&&!claimAsset.native)
+      $('no-wallet').innerHTML=`<b>${t(lang,'noWalletTitle')}</b><br>`+
+        t(lang,'stablecoinNote',{asset:claimAsset.code});
+    const left=claim.expiryLedger-now;
+    $('meta').textContent=`Claim #${frag.claimId} · status ${claim.status} · deadline ledger ${claim.expiryLedger}`;
+    if(claim.status==='open')startCountdown(secondsLeftFromLedgers(left));
+    const gate0=claimRaceGate({status:claim.status,nowLedger:now,expiryLedger:claim.expiryLedger,phase:'start'});
+    $('info').textContent=claim.status==='claimed'?t(lang,'alreadyClaimed')
+      :claim.status==='refunded'?t(lang,'refunded')
+      :claim.status==='cancelled'?t(lang,'cancelled')
+      :gate0.reason==='too-late-to-start'?t(lang,'raceTooLate')
+      :left<=0?t(lang,'expired')
+      :gate0.verdict==='warn'?t(lang,'someoneLeft')+' '+t(lang,RACE_I18N[gate0.reason]||'raceClose')
+      :t(lang,'someoneLeft');
+    $('claim-card').hidden=false;
+    if(!claimAsset){$('info').textContent=t(lang,'unknownAsset');
+      $('go').disabled=true;$('go-freighter').disabled=true;$('pin').disabled=true;}
+    if(claim.status!=='open'||left<=0||gate0.verdict==='block'){$('go').disabled=true;$('go-freighter').disabled=true;$('pin').disabled=true;}
+    step('pin','now');
+    const journal=journalNow();
+    if(journal){
+      const dec=resumeDecision({status:claim.status,journal,nowLedger:now,expiryLedger:claim.expiryLedger});
+      if(dec.action==='delete-journal')clearJournal();
+      else{const rn=$('resume-note');rn.hidden=false;
+        rn.innerHTML=dec.action==='restore-claimed'
+          ?'<b>Claimed on this device.</b> Enter the PIN, then restore the same wallet (backup + move-out) — no new wallet is made.'
+          :`<b>Unfinished claim on this device</b> (stage: ${journal.stage}). Enter the PIN and tap claim to resume the <b>same wallet</b> ${journal.address.slice(0,6)}…${journal.address.slice(-4)} — activation is not spent twice${dec.action==='reveal-only'?', and your commit already landed: only the final step remains':''}.`;
+        if(dec.action==='restore-claimed'){$('pin').disabled=false;$('resume-restore').hidden=false;}
+      }
+    }
+    // Refresh-after-claim restore (SISIR10): this tab still holds the
+    // wallet secret, so restore backup + move-out instead of a dead end.
+    const saved=JSON.parse(safeGet('session',`tk-claim-${frag.claimId}`)||'null');
+    if(restoreDecision(claim.status,saved).restore&&claimAsset){
+      const wallet=await S.localWallet(saved.secret);
+      if(wallet.address===saved.address){
+        $('info').textContent=t(lang,'restored');
+        $('done').hidden=false;$('done-addr').textContent=wallet.address;
+        showBackup(wallet);armMoveOut(wallet);
+        const bal=claimAsset.native?await S.xlmBalance(wallet.address).catch(()=>null)
+          :await S.assetBalance(wallet.address,claimAsset).catch(()=>null);
+        if(bal)out.className='msg ok',out.textContent=`Balance: ${bal} ${claimAsset.code} (testnet).`;
+      }
+    }
+  }catch(e){$('info').textContent=t(lang,'noNetwork');
+    fail(e);}
+}
+
+async function decryptAndVerify(){
+  const pin=$('pin').value.trim();
+  if(!/^\d{6}$/.test(pin)&&pin.replace(/[-\s]/g,'').length<8)
+    throw new Error('Enter the 6-digit PIN or the claim code from the sender.');
+  say('Unlocking the claim secret with your PIN…');
+  let payload;
+  try{payload=await decryptPayload(frag.blob,pin);} // throws on wrong PIN
+  catch(e){wrongPinAttempts++;
+    if(wrongPinAttempts>=3)showPinLoss('pin-lost');
+    throw e;}
+  const {secretHex:secret,activationSeedHex}=unpackPayload(payload);
+  if(frag.mode==='d'){
+    const c=loadClaims()[frag.claimId];
+    if(await commitment(secret,c.nonce??c.id)!==c.commitment)
+      throw new Error('This secret does not match the claim. Ask the sender to resend the link.');
+  }else if(await commitment(secret,onChain.nonce)!==onChain.commitmentHex){
+    throw new Error('This secret does not match the on-chain claim. Ask the sender to resend the link.');
+  }
+  step('pin','done');return {secret,activationSeedHex};
+}
+
+async function claimDemo(){
+  const {secret}=await decryptAndVerify();
+  const cs=loadClaims(),c=cs[frag.claimId],now=ledgerNow();
+  if(c.status!=='open')throw new Error(`Claim is already ${c.status}.`);
+  if(now+MIN_COMMIT_AGE>c.expiryLedger)throw new Error('This claim has expired; funds refund to the sender.');
+  const demoAsset=c.asset||'XLM';
+  step('wallet','now');
+  if(demoAsset!=='XLM'){say(t(lang,'demoActivating',{asset:demoAsset}));
+    await new Promise(r=>setTimeout(r,1100));}
+  step('wallet','done');
+  const recipient=freshAddress();
+  c.commits[recipient]={hash:await commitHash(secret,recipient),ledger:now};saveClaims(cs);
+  step('commit','done');step('wait','now');say('Bound to your new wallet. Safety wait…');
+  await new Promise(r=>setTimeout(r,2100));
+  step('wait','done');
+  if(await commitHash(secret,recipient)!==c.commits[recipient].hash)throw new Error('Commit mismatch.');
+  c.status='claimed';c.recipient=recipient;saveClaims(cs);
+  $('meta').textContent=`Demo claim #${c.id} · status claimed · simulation`;
+  $('countdown').hidden=true;clearInterval(countdownTimer);
+  step('reveal','done');
+  out.className='msg ok';out.textContent=t(lang,'claimedDemo',{amount:c.amount,asset:demoAsset});
+  if(demoAsset!=='XLM'){
+    const wl=$('walletless');wl.hidden=false;
+    wl.innerHTML=`<b>${t(lang,'demoAfterTitle')}</b>`+
+      `<div class="big-amount">${c.amount} ${demoAsset} <span class="small">+ ~2.59 XLM</span></div>`+
+      `<div class="chips"><span class="chip ok">✓ wallet created</span>`+
+      `<span class="chip ok">✓ ${demoAsset} trustline sponsored</span>`+
+      `<span class="chip ok">✓ zero friendbot</span></div>`+
+      `<span class="small">${t(lang,'demoAfterBody',{asset:demoAsset})} `+
+      `<a href="proof.html">Proof txs →</a></span>`;
+    wl.scrollIntoView({block:'center'});
+  }
+  $('done').hidden=false;$('done-addr').textContent=recipient;showReceipt(c.amount,'',demoAsset);
+  out.scrollIntoView({block:'center'});
+}
+
+async function claimTestnet(useFreighter){
+  const {secret,activationSeedHex}=await decryptAndVerify();
+  await freshGate('start'); // before wallet creation / activation spend
+  step('wallet','now');
+  // Sender-funded activation (v2 link): its seed was PIN-encrypted in the
+  // link. It creates/tops-up the destination wallet, so the recipient
+  // path needs no friendbot. v1 links (batch/old) keep friendbot+block.
+  const activation=activationSeedHex
+    ? await S.localWalletFromSeed(activationSeedHex) : null;
+  let wallet, resumeDec=null;
+  if(useFreighter){say('Connecting Freighter…');wallet=await S.freighterWallet();}
+  else{
+    // Resume order: encrypted journal (survives tab death) -> session
+    // wallet -> fresh. Reveal must come from the committed address.
+    const journal=journalNow();
+    if(journal){
+      const ws=await openJournal(journal,secret);
+      wallet=await S.localWallet(ws);
+      if(wallet.address!==journal.address)
+        throw new Error('Saved resume wallet does not match this claim; nothing was moved. Ask the sender to resend.');
+      const nowL=await S.latestLedger().catch(()=>null);
+      resumeDec=resumeDecision({status:onChain.status,journal,nowLedger:nowL,expiryLedger:onChain.expiryLedger});
+      say(resumeDec.action==='reveal-only'
+        ?'Resuming your unfinished claim — commit already landed, only the final step remains.'
+        :'Resuming your unfinished claim with the same wallet — activation will not be spent twice.');
+      if(journal.activationTx)pending={activation,activationTx:journal.activationTx};
+    }else{
+      const saved=JSON.parse(safeGet('session',`tk-claim-${frag.claimId}`)||'null');
+      wallet=await S.localWallet(saved?.secret);
+    }
+    safeSet('session',`tk-claim-${frag.claimId}`,
+      JSON.stringify({secret:wallet.secret,address:wallet.address}));
+    await saveJournal(journal?.stage==='committed'?'committed':'wallet',wallet,secret,
+      {commitLedger:journal?.commitLedger??null,activationTx:journal?.activationTx??null});
+    if(!activation){
+      say('Creating your wallet and funding it from friendbot…');
+      if((await S.xlmBalance(wallet.address))===null)await S.friendbotFund(wallet.address);
+    }
+  }
+  if(resumeDec?.action==='reveal-only'){
+    step('wallet','done');step('commit','done');step('wait','now');
+    pending={...(pending||{}),secret,wallet,activation,commitLedger:resumeDec.commitLedger};
+    await waitLedgers(resumeDec.waitUntilLedger);step('wait','done');
+    await reveal();return;
+  }
+  // Destination preflight BEFORE commit (SISIR2), now with a funded way
+  // out: missing/low + activation -> createAccount/top-up, then re-check.
+  // Unknown never proceeds and never spends activation money on a guess.
+  if(!claimAsset)throw new Error(t(lang,'unknownAsset'));
+  say(t(lang,'checkingWallet'));
+  let pre=await S.destinationPreflight(wallet.address);
+  let action=activationAction(pre.status,!!activation);
+  // Stablecoin: a missing trustline must be fixed BEFORE commit, or the
+  // reveal SAC transfer fails after the secret is exposed on-chain.
+  const trustlineMissing=async()=>{
+    if(claimAsset.native)return false;
+    const acct=await S.accountJson(wallet.address);
+    return trustlineStatus(acct,claimAsset)!=='has-trustline';};
+  if(action==='activate-create'||action==='activate-topup'
+     ||(activation&&pre.status==='ready'&&await trustlineMissing())){
+    say(t(lang,'activating'));
+    const actTx=await S.activateRecipient(activation,wallet,pre,claimAsset);
+    pending={activation,activationTx:actTx.hash};
+    await saveJournal('activated',wallet,secret,{activationTx:actTx.hash});
+    for(let i=0;i<5&&pre.status!=='ready';i++){
+      await new Promise(r=>setTimeout(r,2000));
+      pre=await S.destinationPreflight(wallet.address);}
+    action=activationAction(pre.status,!!activation);
+  }else if(action==='no-activation'&&!useFreighter){
+    for(let i=0;i<5&&pre.status!=='ready';i++){
+      await new Promise(r=>setTimeout(r,2000));
+      pre=await S.destinationPreflight(wallet.address);}
+  }
+  if(await trustlineMissing())
+    throw new Error(t(lang,'trustlineMissing',{asset:claimAsset.code}));
+  if(pre.status==='missing')throw new Error(t(lang,'walletMissing'));
+  if(pre.status==='low')throw new Error(t(lang,'walletLow',
+    {balance:pre.balanceXlm,needed:pre.neededXlm}));
+  if(pre.status!=='ready')throw new Error(t(lang,'noNetwork'));
+  await freshGate('commit'); // re-read: expiry/double-claim race
+  step('wallet','done');step('commit','now');
+  say('Binding the claim to your wallet (commit) — approve in Freighter if asked…');
+  await saveJournal('commit-submitted',wallet,secret,{activationTx:pending?.activationTx??null});
+  const commitRes=await S.commitOnChain(wallet,frag.claimId,await commitHash(secret,wallet.address),contractId);
+  await saveJournal('committed',wallet,secret,{commitLedger:commitRes.ledger,activationTx:pending?.activationTx??null});
+  pending={...(pending||{}),secret,wallet,activation,commitLedger:commitRes.ledger};
+  step('commit','done');step('wait','now');
+  await waitLedgers(commitRes.ledger+MIN_COMMIT_AGE);
+  step('wait','done');
+  await reveal();
+}
+async function waitLedgers(target){
+  for(let i=0;i<60;i++){
+    const now=await S.latestLedger().catch(()=>null);
+    if(now!==null&&now>=target)return;
+    say(`Safety wait: ledger ${now??'…'} of ${target} — this stops link copiers front-running you.`);
+    await new Promise(r=>setTimeout(r,2000));
+  }
+  throw new Error('Network is slow. Use “Retry final step” in a moment — do not restart, your wallet is already bound.');
+}
+
+// --- Backup guard + move-out (SISIR10) -----------------------------------
+let guardState={hasSecret:false,backupConfirmed:false,movedOut:false};
+addEventListener('beforeunload',e=>{
+  if(backupGuard(guardState).warnOnLeave){e.preventDefault();e.returnValue='';}});
+function showBackup(wallet){
+  if(!wallet.secret)return;
+  guardState.hasSecret=true;
+  $('backup').hidden=false;$('backup-secret').textContent=wallet.secret;
+  $('copy-backup').onclick=e=>copyWithFeedback(e.currentTarget,wallet.secret);
+  $('dl-backup').onclick=()=>{
+    const blob=new Blob([`TitipKlaim wallet backup (Stellar TESTNET)\nAddress: ${wallet.address}\nSecret: ${wallet.secret}\nKeep this private. Anyone with the secret can spend the balance.\n`],
+      {type:'text/plain'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='titipklaim-wallet-backup.txt';a.click();URL.revokeObjectURL(a.href);};
+  $('backup-confirmed').onchange=e=>{guardState.backupConfirmed=e.target.checked;
+    if(e.target.checked)clearJournal();}; // journal dies once backup is confirmed
+}
+function armMoveOut(wallet){
+  if(!wallet.secret||!claimAsset)return; // Freighter: money already in their wallet
+  $('moveout').hidden=false;
+  let preview=null;
+  const msg=$('move-msg'),sendBtn=$('move-send');
+  const invalidate=()=>{preview=null;sendBtn.disabled=true;};
+  ['move-dest','move-amount'].forEach(id=>$(id).addEventListener('input',invalidate));
+  $('move-close').addEventListener('change',invalidate);
+  const opts=()=>{
+    const raw=$('move-amount').value.trim();
+    const amountStroops=raw===''?null:xlmToStroopsExact(raw);
+    if(raw!==''&&amountStroops===null)throw new Error('Amount must be a number with at most 7 decimals.');
+    return {amountStroops,closeWallet:$('move-close').checked};};
+  $('move-preview').onclick=async()=>{
+    msg.className='msg';msg.textContent='Checking destination on testnet…';invalidate();
+    try{
+      preview=await S.moveOutPreview(wallet.address,claimAsset,$('move-dest').value,opts());
+      if(preview.status!=='ready'){msg.className='msg err';msg.textContent=preview.reason;preview=null;return;}
+      msg.textContent=`Send ${preview.sendAmount} ${preview.assetCode} to ${preview.destination.slice(0,6)}…${preview.destination.slice(-4)} (${preview.destinationStatus} wallet)`+
+        (preview.closeWallet?` and close this wallet — reserve XLM also moves (about ${preview.mergeXlm} XLM total XLM side), this wallet will be gone.`
+          :`. This wallet keeps ${preview.keepsXlm} XLM${preview.keepsAsset!==null?` + ${preview.keepsAsset} ${preview.assetCode}`:''}.`);
+      sendBtn.disabled=false;
+    }catch(e){msg.className='msg err';msg.textContent=friendlyError(e.message??String(e));}};
+  sendBtn.onclick=async()=>{
+    if(!preview)return;
+    if(!confirm(`Send ${preview.sendAmount} ${preview.assetCode} to:\n${preview.destination}\n`+
+      (preview.closeWallet?'And CLOSE this wallet (reserve included). This cannot be undone.'
+        :'This cannot be undone.')))return;
+    sendBtn.disabled=true;msg.className='msg';msg.textContent='Sending…';
+    try{
+      const res=await S.moveOut(wallet,claimAsset,preview.destination,opts());
+      if(res.preview.closeWallet)guardState.movedOut=true;
+      msg.className='msg ok';
+      msg.innerHTML=`Sent ${res.preview.sendAmount} ${res.preview.assetCode}`+
+        (res.preview.closeWallet?' and closed this wallet':'')+
+        `. <a href="${S.EXPLORER_TX(res.hash)}" target="_blank" rel="noopener">View transaction</a>`;
+      preview=null;
+    }catch(e){msg.className='msg err';msg.textContent=friendlyError(e.message??String(e));}};
+}
+async function reveal(){
+  step('reveal','now');
+  say('Final step: releasing the money to your wallet…');
+  try{
+    await freshGate('reveal',pending?.commitLedger??null);
+    await saveJournal('reveal-submitted',pending.wallet,pending.secret,
+      {commitLedger:pending.commitLedger??null,activationTx:pending.activationTx??null});
+    const res=await S.revealOnChain(pending.wallet,frag.claimId,pending.secret,contractId);
+    step('reveal','done');
+    $('meta').textContent=`Claim #${frag.claimId} · status claimed`;
+    const bal=claimAsset&&!claimAsset.native
+      ? await S.assetBalance(pending.wallet.address,claimAsset).catch(()=>null)
+      : await S.xlmBalance(pending.wallet.address).catch(()=>null);
+    out.className='msg ok';
+    out.innerHTML=`Claimed${bal?` — balance now ${bal} ${claimAsset?.code??'XLM'} (testnet)`:''}. `+
+      `<a href="${S.EXPLORER_TX(res.hash)}" target="_blank" rel="noopener">View transaction</a>`;
+    $('done').hidden=false;$('done-addr').textContent=pending.wallet.address;
+    out.scrollIntoView({block:'center'});
+    if(pending.activation){
+      // Best-effort: merge activation leftover into the recipient. A sweep
+      // failure never un-claims the money; it stays reclaimable with link+PIN.
+      try{
+        const sweep=await S.sweepActivation(pending.activation,pending.wallet.address,claimAsset);
+        const bal2=claimAsset&&!claimAsset.native
+          ? await S.assetBalance(pending.wallet.address,claimAsset).catch(()=>null)
+          : await S.xlmBalance(pending.wallet.address).catch(()=>null);
+        const xlm2=await S.xlmBalance(pending.wallet.address).catch(()=>null);
+        if(bal2)out.innerHTML=`Claimed — balance now ${bal2} ${claimAsset?.code??'XLM'}${claimAsset&&!claimAsset.native&&xlm2?` + ${xlm2} XLM for fees/reserve`:''} (testnet). `+
+          `<a href="${S.EXPLORER_TX(res.hash)}" target="_blank" rel="noopener">View transaction</a>`;
+        $('activation-txs').innerHTML=
+          `${t(lang,'activationSwept')} Activation wallet <code>${pending.activation.address}</code>`+
+          (pending.activationTx?` · <a href="${S.EXPLORER_TX(pending.activationTx)}" target="_blank" rel="noopener">activation tx</a>`:'')+
+          ` · <a href="${S.EXPLORER_TX(sweep.hash)}" target="_blank" rel="noopener">sweep tx</a>`;
+      }catch(e){$('activation-txs').textContent=
+        'Activation leftover could not be swept automatically; it stays in the activation wallet, reclaimable with this link + PIN.';}
+    }
+    showReceipt(S.stroopsToXlm(onChain.amountStroops),S.EXPLORER_TX(res.hash),claimAsset?.code??'XLM');
+    showBackup(pending.wallet);armMoveOut(pending.wallet);
+    $('retry-reveal').hidden=true;$('wallet-choice').hidden=true;
+  }catch(e){
+    // A failed reveal exposes the secret on-chain while the claim stays open:
+    // the safe move is an immediate re-reveal inside the commit window.
+    const dead=['expired-refund-to-sender','commit-window-passed','already-claimed','already-refunded'].includes(e.raceReason);
+    $('retry-reveal').hidden=dead;
+    throw dead?e:new Error(e.message+' Retry the final step now — your commit window is still open.');
+  }
+}
+async function run(fn){$('go').disabled=true;$('go-freighter').disabled=true;
+  try{await fn();}catch(e){fail(e);$('go').disabled=false;$('go-freighter').disabled=false;}}
+$('go').onclick=()=>run(()=>frag.mode==='d'?claimDemo():claimTestnet(false));
+$('go-freighter').onclick=()=>run(()=>claimTestnet(true));
+$('retry-reveal').onclick=()=>run(reveal);
+
+$('resume-restore').onclick=()=>run(async()=>{
+  const {secret}=await decryptAndVerify();
+  const journal=journalNow();if(!journal)throw new Error('No saved wallet on this device.');
+  const wallet=await S.localWallet(await openJournal(journal,secret));
+  if(wallet.address!==journal.address)throw new Error('Saved wallet does not match this claim.');
+  $('info').textContent=t(lang,'restored');
+  $('done').hidden=false;$('done-addr').textContent=wallet.address;
+  showBackup(wallet);armMoveOut(wallet);$('resume-restore').hidden=true;
+  const bal=claimAsset&&!claimAsset.native
+    ?await S.assetBalance(wallet.address,claimAsset).catch(()=>null)
+    :await S.xlmBalance(wallet.address).catch(()=>null);
+  if(bal){out.className='msg ok';out.textContent=`Balance: ${bal} ${claimAsset?.code??'XLM'} (testnet).`;}
+});
+// --- Claim-link rescue (paste / QR scan) -----------------------------------
+function openRescued(raw){
+  const parsed=parseClaimInput(raw);
+  if(!parsed){const m=$('rescue-msg');m.className='msg err';m.textContent=rescueError(raw);return false;}
+  location.hash=claimFragment(parsed);location.reload();return true;
+}
+$('rescue-go').onclick=()=>openRescued($('rescue-input').value);
+if('BarcodeDetector' in window&&navigator.mediaDevices?.getUserMedia){
+  $('rescue-scan').hidden=false;
+  $('rescue-scan').onclick=async()=>{
+    const m=$('rescue-msg');m.className='msg';m.textContent='Point the camera at the voucher QR…';
+    let stream;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      const v=$('rescue-video');v.srcObject=stream;v.hidden=false;await v.play();
+      const det=new BarcodeDetector({formats:['qr_code']});
+      const deadline=Date.now()+30000;
+      while(Date.now()<deadline){
+        const codes=await det.detect(v).catch(()=>[]);
+        if(codes.length&&openRescued(codes[0].rawValue))break;
+        await new Promise(r=>setTimeout(r,250));
+      }
+      if(Date.now()>=deadline){m.className='msg err';m.textContent='No QR seen yet — paste the link instead, or try scanning in brighter light.';}
+    }catch(e){m.className='msg err';m.textContent='Camera unavailable here — paste the claim link instead.';}
+    finally{stream?.getTracks().forEach(t=>t.stop());$('rescue-video').hidden=true;}
+  };
+}
+init();window.__tkReady=1;
+</script></body></html>

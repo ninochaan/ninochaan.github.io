@@ -1,0 +1,1106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Send now, claim later: Stellar escrow claimable by QR/link + PIN, auto-refund on expiry. Testnet demo.">
+<meta name="theme-color" content="#0b3d2e">
+<meta property="og:title" content="TitipKlaim">
+<meta property="og:description" content="Send now, claim later: Stellar escrow claimable by QR/link + PIN, auto-refund on expiry. Testnet demo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b3d2e%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 font-weight=%27800%27 text-anchor=%27middle%27 fill=%27%23e8a13a%27%3ET%3C/text%3E%3C/svg%3E">
+<title>TitipKlaim — send now, claim later</title>
+<link rel="stylesheet" href="app.css"><link rel="modulepreload" href="activation.js"><link rel="modulepreload" href="agent.js"><link rel="modulepreload" href="asset.js"><link rel="modulepreload" href="batch.js"><link rel="modulepreload" href="clipboard.js"><link rel="modulepreload" href="closeout.js"><link rel="modulepreload" href="demo.js"><link rel="modulepreload" href="expiry.js"><link rel="modulepreload" href="history.js"><link rel="modulepreload" href="i18n.js"><link rel="modulepreload" href="preflight.js"><link rel="modulepreload" href="qr.js"><link rel="modulepreload" href="race.js"><link rel="modulepreload" href="recovery.js"><link rel="modulepreload" href="sendguard.js"><link rel="modulepreload" href="settlequeue.js"><link rel="modulepreload" href="stellar.js"><link rel="modulepreload" href="storage.js"><script src="boot.js"></script>
+</head><body><main>
+<header class="brand"><div class="mark">T</div><h1>TitipKlaim</h1></header>
+<p class="lede">Send money to someone with no wallet yet — QR/link + PIN
+to claim, auto-refund if unclaimed.</p>
+
+<section class="judge-strip" aria-label="How it works">
+  <ol class="how">
+    <li><b>1 · Lock</b><span>Soroban escrow</span></li>
+    <li><b>2 · Share</b><span>QR/link + PIN apart</span></li>
+    <li><b>3 · Claim</b><span>Fresh wallet, or refund</span></li>
+  </ol>
+  <button id="judge-demo" type="button">Try it in 60 seconds — no wallet</button>
+  <button id="judge-refund" class="ghost" type="button">Watch auto-refund — 20 seconds</button>
+  <button id="judge-stable" class="ghost" type="button">Claim stablecoin, no wallet — 25 USDX</button>
+  <p class="small">One-tap offline simulations (PIN <code>654321</code>) of
+  testnet flows. <a href="proof.html"><b>Live proof + one-tap recount of 560 race txs →</b></a><br>
+  Refund: anyone can trigger it after the deadline; escrow pays only the
+  sender. Real flow + batch desk below.</p>
+</section>
+
+<div class="seg" role="group" aria-label="Mode">
+  <button id="mode-t" aria-pressed="true">Stellar testnet</button>
+  <button id="mode-d" aria-pressed="false">Offline demo</button>
+</div>
+
+<section class="card" id="wallet-card">
+  <h2>Your wallet</h2>
+  <div id="wallet-none">
+    <div class="row">
+      <button id="connect-freighter">Connect Freighter</button>
+      <button id="connect-local" class="ghost">Create testnet wallet</button>
+    </div>
+    <p class="small">No extension on this phone? “Create testnet wallet” makes one
+    in this page and funds it from friendbot. Testnet only — no real funds.</p>
+  </div>
+  <div id="wallet-on" hidden>
+    <div class="wallet"><div><b id="wallet-kind"></b><br><code id="wallet-addr"></code><br>
+    <span id="wallet-bal" class="small"></span></div></div>
+    <div id="wallet-secret" class="secret-box" hidden>
+      <b>Back up this wallet secret now</b> — it is the only key to refunds and
+      leftover balance, and it is kept only for this tab session.<br>
+      <code id="wallet-secret-val"></code><br>
+      <button id="copy-secret" class="ghost small">Copy secret</button>
+    </div>
+  </div>
+  <details id="wallet-restore">
+    <summary>Restore / switch wallet from backed-up secret</summary>
+    <p class="small">Browser died or new phone? Paste the secret you backed up
+    (starts with S) to get the same sender wallet back — needed to resume an
+    interrupted batch close-out. Testnet only; the secret stays in this tab
+    session, is never sent anywhere, and the field clears after restore.</p>
+    <label>Wallet secret <input id="restore-secret" type="password"
+      autocomplete="off" autocapitalize="off" spellcheck="false"
+      placeholder="S…"></label>
+    <button id="restore-wallet" class="ghost" type="button">Restore wallet</button>
+  </details>
+  <p id="wallet-msg" class="msg" aria-live="polite"></p>
+</section>
+
+<section class="card">
+  <h2>Send</h2>
+  <label>Asset
+    <select id="asset">
+      <option value="XLM" selected>XLM</option>
+      <option value="USDX">USDX — test stablecoin (walletless trustline included)</option>
+    </select></label>
+  <div id="faucet-wrap" hidden>
+    <button id="faucet" class="ghost small" type="button">Get 100 test USDX (faucet)</button>
+    <span class="small" id="faucet-note">USDX is a worthless testnet stablecoin so the stablecoin path can be tried end to end; mainnet would be USDC. The recipient needs no wallet, XLM or trustline — activation sponsors all three.</span>
+  </div>
+  <label>Amount</label>
+  <div class="amount-wrap"><input id="amount" inputmode="decimal" value="50"><span id="amount-asset">XLM</span></div>
+  <label>For whom <span class="hint">(label only, stays on this device)</span>
+    <input id="label" placeholder="e.g. Ibu — kampung" maxlength="60"></label>
+  <label>Unlock with
+    <select id="unlock-type">
+      <option value="pin" selected>PIN — 6 digits (easy to tell)</option>
+      <option value="code">Strong claim code — generated (safer if link leaks)</option>
+    </select></label>
+  <div id="pin-wrap"><label>PIN <span class="hint">tell them separately, never inside the link</span>
+    <input id="pin" inputmode="numeric" type="password" autocomplete="off" maxlength="6" placeholder="••••••"></label></div>
+  <p class="small" id="code-note" hidden>A 12-character code will be generated and shown once.
+  Share it separately from the link, like the PIN.</p>
+  <div id="expiry-t"><label>Claim deadline
+    <select id="deadline-single">
+    <option value="2m">2 minutes (testnet trial — watch expiry refund)</option>
+    <option value="1h">1 hour</option><option value="1d">1 day</option>
+    <option value="3d">3 days</option><option value="7d" selected>7 days</option>
+    <option value="14d">14 days</option><option value="30d">30 days</option>
+    </select></label></div>
+  <div id="expiry-d" hidden><label>Expiry (demo minutes)
+    <input id="mins" type="number" value="60" min="1"></label></div>
+  <label>Recipient page language
+    <select id="recipient-lang">
+      <option value="id" selected>Bahasa Indonesia</option>
+      <option value="en">English</option>
+    </select></label>
+  <div id="send-review" class="send-review" hidden aria-live="polite"></div>
+  <button id="create">Review before locking</button>
+  <p class="small" id="activation-note"></p>
+  <p id="out" class="msg" aria-live="polite"></p>
+  <div id="result" hidden>
+    <div class="qr-card"><div id="qr"></div>
+      <p><b>Show this QR, or send the link.</b><br>
+      <span class="small">The PIN goes separately — a copied link alone cannot claim.</span></p>
+      <div class="linkbox" id="linkbox"></div>
+      <div class="secret-box" id="code-box" hidden>
+        <b>Claim code — share separately, shown once:</b><br>
+        <code id="code-val" style="font-size:20px;letter-spacing:2px"></code><br>
+        <button id="copy-code" class="ghost small">Copy code</button>
+      </div>
+      <a id="open-claim" target="_blank" rel="noopener"><button type="button">Open recipient view →</button></a>
+      <button id="result-cancel" class="ghost" type="button">Wrong amount or person? Cancel &amp; reclaim</button>
+      <p class="msg" id="result-cancel-out" aria-live="polite"></p>
+      <p class="small" id="demo-pin-note" hidden><b>This envelope is a simulation</b>
+      (offline mirror, no chain). Claim it with PIN <code>654321</code> — try a
+      wrong PIN first, it is rejected. The same flow already ran on Stellar
+      testnet: <a href="proof.html">see the transactions</a>, or switch to
+      Stellar testnet above and lock a real envelope. In real use the PIN is
+      told separately and never shown next to the link.</p>
+      <div id="refund-watch" class="refund-watch" hidden aria-live="polite">
+        <b id="refund-watch-title">⏳ Nobody claims this one…</b>
+        <div class="big-amount" id="refund-count">20s</div>
+        <p class="small" id="refund-watch-note">This demo envelope expires in
+        20 seconds. Watch: no claim, no button press — the 25 XLM comes back
+        to the sender by itself. (Simulation of the escrow rule; on testnet
+        anyone may trigger the refund tx after the deadline, and the escrow
+        can only ever pay the original sender —
+        <a href="proof.html">see real refund txs</a>.)</p>
+      </div>
+      <div class="row">
+        <button id="copy-link" class="ghost small">Copy link</button>
+        <button id="share-link" class="ghost small">Share…</button>
+        <a id="wa-link" target="_blank" rel="noopener"><button class="ghost small" type="button">WhatsApp</button></a>
+      </div>
+    </div>
+  </div>
+  <p class="small" id="mode-note"></p>
+</section>
+
+
+<section class="card" id="batch-card">
+  <h2>Batch amplop — THR / payroll / aid</h2>
+  <p class="small">One organizer, many envelopes: each person gets their own
+  escrow claim, QR voucher and unique claim code — no wallet needed on their
+  side, unclaimed envelopes refund to you. On testnet each envelope also
+  carries sponsored-reserve activation that creates the recipient's
+  wallet at claim time (no friendbot for them; the leftover lands with
+  them): 1.3 XLM per XLM envelope, 2.6 XLM per stablecoin envelope (it also
+  sponsors their trustline). One recipient per line.</p>
+  <label>Batch asset
+    <select id="batch-asset">
+      <option value="XLM">XLM</option>
+      <option value="USDX">USDX — test stablecoin (walletless trustline included)</option>
+    </select></label>
+  <p class="small" id="batch-asset-note"></p>
+  <label>Recipients <span class="hint" id="batch-amount-hint">Label, amount in XLM — max 10 per batch</span>
+    <textarea id="batch-list" rows="5" spellcheck="false">Ibu Sari, 25
+Pak RT, 10
+Budi, 5</textarea></label>
+  <label>Envelope deadline <span class="hint">batch has its own deadline — unclaimed envelopes refund to you after it</span>
+    <select id="deadline-batch">
+    <option value="2m">2 minutes (testnet trial — watch expiry refund)</option>
+    <option value="1h">1 hour</option><option value="1d">1 day</option>
+    <option value="3d">3 days</option><option value="7d" selected>7 days</option>
+    <option value="14d">14 days</option><option value="30d">30 days</option>
+    </select></label>
+  <p id="batch-preview" class="msg" aria-live="polite"></p>
+  <button id="batch-create">Fund all envelopes</button>
+  <button id="agent-plan" class="ghost small" type="button">Agent plan (JSON, dry-run)</button>
+  <label class="ghost small" style="display:inline-block;cursor:pointer">Import agent plan (human approve)
+    <input id="agent-import" type="file" accept="application/json,.json" hidden></label>
+  <p class="small">Agents propose, humans approve: the plan is policy-checked (budget/per-envelope caps, fee reserve, expiry) and contains no claim codes — codes exist only after you fund. Importing a plan re-derives it and rejects tampered amounts, self-approved plans, or smuggled codes; it only fills the list for your review, funding is still your button press.</p>
+  <p id="batch-out" class="msg" aria-live="polite"></p>
+  <div id="batch-actions" hidden>
+    <div class="row">
+      <button id="batch-print" class="ghost small" type="button">Print vouchers</button>
+      <button id="batch-manifest" class="ghost small" type="button">Download manifest CSV</button>
+      <button id="batch-check" class="ghost small" type="button">Check statuses</button>
+    </div>
+    <p class="small"><b>Printed voucher = bearer money:</b> QR + code together can
+    claim. Hand each voucher to its person only; the manifest CSV contains the
+    codes — keep it private, never upload it. Codes are shown once here and
+    are not stored on this device.</p>
+    <p id="batch-reconcile" class="msg" aria-live="polite"></p>
+  </div>
+  <div id="batch-vouchers"></div>
+</section>
+
+<section class="card"><h2>Your claims — history</h2>
+<p id="history-summary" class="msg" aria-live="polite"></p>
+<div class="row">
+  <input id="history-search" type="search" placeholder="Search label or #id" aria-label="Search claims">
+  <select id="history-filter" aria-label="Filter claims">
+    <option value="all">All</option><option value="open">Open</option>
+    <option value="expiring">Expiring ≤24h</option><option value="claimed">Claimed</option>
+    <option value="refunded">Refunded</option><option value="cancelled">Cancelled</option></select>
+</div>
+<button id="history-export" class="ghost small" type="button" style="margin-top:10px">Export history CSV (no links/codes)</button>
+<button id="bulk-refund" class="ghost small" type="button" style="margin-top:10px">Refund all expired</button>
+<label class="ghost small" style="display:inline-block;cursor:pointer;margin-top:10px">Recover history from CSV (new device)
+  <input id="history-import" type="file" accept="text/csv,.csv" hidden></label>
+<p id="history-import-out" class="msg" aria-live="polite"></p>
+<p class="small">New phone or cleared browser data? Import the batch manifest CSV or history CSV you exported and your claims desk comes back — status check, refund, WhatsApp resend, activation reclaim. Claim codes in a manifest are read past and <b>never stored</b> on this device; existing rows win, re-importing the same file adds nothing, and Check status re-reads amount/asset/deadline from the chain.</p>
+<label class="ghost small" style="display:inline-block;cursor:pointer;margin-top:10px">Close expired batch from manifest CSV (refund + reclaim floats)
+  <input id="closeout-import" type="file" accept="text/csv,.csv" hidden></label>
+<p id="closeout-out" class="msg" aria-live="polite"></p>
+<p id="closeout-resume" class="msg" aria-live="polite"></p>
+<button id="closeout-receipt" class="ghost small" type="button" hidden>Download close-out receipt CSV (no codes)</button>
+<p class="small">One press closes a whole expired batch: pick the manifest CSV and every expired envelope refunds its principal <b>and</b> reclaims its activation float back to your wallet — no re-typing each code. Codes are used in memory for this run only and <b>never stored</b>; claimed or still-open envelopes are never touched (their float belongs to the recipient / a recipient who may still claim), and the connected wallet must be the on-chain sender. Re-running the same file is safe: settled rows skip by name.</p>
+<p id="bulk-refund-out" class="msg" aria-live="polite"></p>
+<p class="small">Expired envelopes refund in bulk (escrow pays only you, the original sender). Activation leftovers stay reclaimable per row with that envelope's code — including created-but-never-revealed recipients: rescue previews exact net recovery first, recipient keeps reserve+fees, principal untouched.</p>
+<div id="list"><small>None yet.</small></div></section>
+
+<p class="small" style="text-align:center"><a href="claim.html">Received a claim link or voucher? Open it here</a></p>
+<footer>Escrow contract (testnet)
+<code>CBI7TP7FHFL4T6SLJF5QWOAWNFRXVEA2XO535NKXMTVQMM4SHWFOZTW4</code> (v3, sender-cancel). Legacy v2 <code>CB3I7YSMQEBJ5R4ZHJ2FHMUBGM4ZR3UIDHK2HHRTKMPF6Y3447LTRGGU</code> still serves old links.
+No admin, no upgrade key. PIN encrypts the claim secret inside the link and
+never touches the chain.</footer>
+</main>
+<script type="module">
+import {loadClaims,saveClaims,ledgerNow,newSecret,commitment,encryptSecret,encryptPayload,decryptPayload,freshAddress,
+  esc,xlmToStroops,loadSent,saveSent} from './demo.js';
+import {packPayload,unpackPayload,planActivation,activationFundStroops} from './activation.js';
+import {qrSvgSafe,loadQrEncoder} from './qr.js';
+import {copyWithFeedback,shareOrCopy} from './clipboard.js';
+import {safeGet,safeSet,safeRemove} from './storage.js';
+import * as S from './stellar.js';
+import {parseBatchList,planBatch,sponsorCapacity,batchFingerprint,batchFingerprintLegacy,batchFingerprintOrdered,matchBatchResume,canonicalBatchLabel,reconcileBatch,batchManifestCsv} from './batch.js';
+import {minBalanceStroops} from './preflight.js';
+import {buildAgentPlan,importAgentPlan} from './agent.js';
+import {claimLink} from './i18n.js';
+import {assetByCode,assetBySac,planAssetClaim} from './asset.js';
+import {parseRecoveryCsv,mergeRecovery,walletSecretInput} from './recovery.js';
+import {parseManifestCloseout,planCloseout,closeoutSummary,closeoutJournalStart,closeoutJournalApply,closeoutJournalCheckpoint,parseCloseoutJournal,closeoutJournalResume,pickCloseoutJournal,mergeCloseoutJournals,closeoutReceiptCsv,CLOSEOUT_JOURNAL_KEY} from './closeout.js';
+const claimUrl=(mode,id,blob)=>claimLink(location.href.replace(/[^/]*$/,''),mode,id,blob,$('recipient-lang').value);
+const rowContract=c=>c.contractId||(c.contractMode==='v'||String(c.link||'').includes('#v.')?S.CONTRACT_ID:S.LEGACY_CONTRACT_ID);
+import {formatCountdown,urgency,rowSecondsLeft,summarizeHistory,filterHistory,
+  waClaimText,waLink,historyCsv,friendlyError} from './history.js';
+import {deadlineOption,expiryLedgerFor,deadlineAtFor,planBulkRefund,bulkRefundSummary} from './expiry.js';
+import {claimRaceGate} from './race.js';
+import {createSettleQueue} from './settlequeue.js';
+import {parseAmountInput,reviewModel} from './sendguard.js';
+const $=id=>document.getElementById(id);
+let mode='t', wallet=null, lastLink='', lastShare={};
+let demoExpirySeconds=null,refundWatch=null,demoAsset='XLM'; // judge demos
+let judgeBypass=false,reviewArmed=null; // SISIR19 send review; judge one-tap demos are labelled simulations and skip it
+
+const selectedAsset=()=>assetByCode($('asset').value);
+function setMode(m){mode=m;
+  $('asset').disabled=m==='d';$('batch-asset').disabled=m==='d';
+  if(m==='d'){$('asset').value='XLM';$('batch-asset').value='XLM';syncAsset();}
+  $('mode-t').setAttribute('aria-pressed',m==='t');$('mode-d').setAttribute('aria-pressed',m==='d');
+  $('wallet-card').hidden=m==='d';$('expiry-t').hidden=m==='d';$('expiry-d').hidden=m==='t';
+  $('mode-note').textContent=m==='t'
+    ?'Real Soroban escrow on Stellar testnet. Fees and amounts are testnet XLM.'
+    :'Offline simulation of the same state machine and hashes. No network, no funds.';
+  activationNote();
+  render();try{batchPreview()}catch{}}
+// Sender sees the FULL cost upfront: claim amount + 1.3 XLM sponsored activation
+// that creates the recipient's wallet at claim time (no friendbot on
+// mainnet). Activation money is not burned: it lands with the recipient
+// (1 XLM of it stays locked as their account reserve).
+function activationNote(){
+  const el=$('activation-note');
+  if(mode!=='t'){el.textContent='';return;}
+  const asset=selectedAsset();
+  try{const amt=parseAmountInput($('amount').value,asset.code).stroops;
+    if(asset.native){const p=planActivation(amt);
+      el.textContent=`You lock ${p.amountXlm} XLM for them + ${p.activationXlm} XLM sponsored-reserve activation = ${p.senderTotalXlm} XLM total (plus small fees; was 2.2 before sponsored reserves). Activation creates their wallet when they claim — no friendbot needed — and the leftover lands with them; 1 XLM stays as their wallet reserve.`;}
+    else{const p=planAssetClaim(asset,amt);
+      el.textContent=`You lock ${p.amountXlm} ${asset.code} for them + ${p.floatXlm} XLM sponsored activation float (two balances, plus small fees). Activation creates their wallet AND sponsors its ${asset.code} trustline when they claim — no friendbot, no XLM needed on their side — and the leftover lands with them; 1.5 XLM stays as their wallet+trustline reserve.`;}}
+  catch{el.textContent=asset.native
+    ?'Plus 1.3 XLM sponsored-reserve activation that creates their wallet when they claim (no friendbot); leftover lands with them.'
+    :`Plus 2.6 XLM sponsored activation float that creates their wallet and sponsors its ${asset.code} trustline when they claim (no friendbot); leftover lands with them.`;}
+}
+function syncAsset(){const a=selectedAsset();
+  $('amount-asset').textContent=a.code;
+  $('faucet-wrap').hidden=a.native||mode!=='t';
+  activationNote();}
+$('amount').addEventListener('input',activationNote);
+$('asset').addEventListener('change',syncAsset);
+$('faucet').onclick=async()=>{const out=$('out');out.className='msg';
+  if(!wallet){out.className='msg err';out.textContent='Connect a wallet first, then get test USDX.';return;}
+  $('faucet').disabled=true;out.textContent='Faucet: trustline + 100 test USDX…';
+  try{const r=await S.faucetTestUsd(wallet);
+    out.className='msg ok';
+    out.textContent=`Test USDX balance now ${r.balance} USDX. Lock some above — the recipient needs no wallet or trustline.`;
+    await showWallet(wallet);
+  }catch(e){out.className='msg err';out.textContent=friendlyError(e.message);}
+  $('faucet').disabled=false;};
+$('mode-t').onclick=()=>setMode('t');$('mode-d').onclick=()=>setMode('d');
+async function judgeEnvelope(expirySeconds,asset='XLM'){
+  setMode('d');demoAsset=asset;
+  $('amount').value='25';$('label').value='Ibu — kampung';
+  $('unlock-type').value='pin';$('unlock-type').onchange();
+  $('pin').value='654321';$('mins').value='60';$('recipient-lang').value='en';
+  demoExpirySeconds=expirySeconds;judgeBypass=true;
+  $('judge-demo').disabled=true;$('judge-refund').disabled=true;$('judge-stable').disabled=true;
+  try{await $('create').onclick();}
+  finally{demoExpirySeconds=null;judgeBypass=false;
+    $('judge-demo').disabled=false;$('judge-refund').disabled=false;$('judge-stable').disabled=false;demoAsset='XLM';}}
+$('judge-demo').onclick=()=>judgeEnvelope(null);
+$('judge-refund').onclick=()=>judgeEnvelope(20);
+$('judge-stable').onclick=()=>judgeEnvelope(null,'USDX');
+
+async function showWallet(w){wallet=w;
+  safeSet('session','tk-wallet',JSON.stringify({kind:w.kind,address:w.address,secret:w.secret??null}));
+  $('wallet-none').hidden=true;$('wallet-on').hidden=false;
+  $('wallet-kind').textContent=w.kind==='freighter'?'Freighter wallet':'In-page testnet wallet';
+  $('wallet-addr').textContent=w.address;
+  if(w.secret){$('wallet-secret').hidden=false;$('wallet-secret-val').textContent=w.secret;}
+  const bal=await S.xlmBalance(w.address).catch(()=>null);
+  $('wallet-bal').textContent=bal===null?'Account not funded yet':`Balance: ${bal} XLM (testnet)`;}
+$('copy-secret').onclick=e=>copyWithFeedback(e.currentTarget,$('wallet-secret-val').textContent);
+$('connect-freighter').onclick=async()=>{try{$('wallet-msg').textContent='Connecting…';
+  await showWallet(await S.freighterWallet());$('wallet-msg').textContent='';}
+  catch(e){$('wallet-msg').className='msg err';$('wallet-msg').textContent=e.message;}};
+$('connect-local').onclick=async()=>{try{$('wallet-msg').className='msg';
+  $('wallet-msg').textContent='Creating wallet and asking friendbot…';
+  const w=await S.localWallet();await S.friendbotFund(w.address);
+  await showWallet(w);$('wallet-msg').textContent='';}
+  catch(e){$('wallet-msg').className='msg err';$('wallet-msg').textContent=e.message;}};
+try{const saved=JSON.parse(safeGet('session','tk-wallet')||'null');
+  if(saved?.secret)S.localWallet(saved.secret).then(showWallet).catch(()=>{});}catch{}
+// Restore from backed-up secret (SISIR14): real browser death kills
+// sessionStorage; without this the close-out resume banner's "connect
+// the sender wallet" was impossible for in-page-wallet organizers.
+$('restore-wallet').onclick=async()=>{const inp=$('restore-secret');
+ const parsed=walletSecretInput(inp.value);
+ if(parsed.error){$('wallet-msg').className='msg err';$('wallet-msg').textContent=parsed.error;return;}
+ try{const w=await S.localWallet(parsed.secret);inp.value='';
+  await showWallet(w);renderCloseoutJournal();
+  $('wallet-msg').className='msg ok';
+  $('wallet-msg').textContent=`Wallet restored: ${w.address.slice(0,6)}…${w.address.slice(-4)} — same sender wallet, close-out resume unlocked.`;}
+ catch(e){$('wallet-msg').className='msg err';
+  $('wallet-msg').textContent='That secret was rejected (checksum) — check every character. Nothing was restored.';}};
+
+function showResult(link,share={}){lastLink=link;lastShare=share;$('result').hidden=false;
+  // Link/share actions FIRST (sisir55): QR is best-effort decoration and
+  // must never throw or stall between a locked escrow and its claim link.
+  $('linkbox').textContent=link;
+  $('open-claim').href=link;
+  $('qr').innerHTML=qrSvgSafe(link);
+  loadQrEncoder().then(ok=>{if(ok&&lastLink===link)$('qr').innerHTML=qrSvgSafe(link);});$('demo-pin-note').hidden=mode!=='d';
+  if(mode==='d'&&share.asset==='USDX')$('demo-pin-note').innerHTML=
+    '<b>This envelope is a simulation</b> (offline mirror, no chain): sender locked '+
+    '25 USDX + 2.6 XLM activation float. Open the recipient view — they start with '+
+    '<b>no wallet, 0 XLM, no USDX trustline</b> — try a wrong PIN, then claim with '+
+    '<code>654321</code> and watch the wallet + trustline get created for them, zero '+
+    'friendbot. This exact flow ran on testnet (claims #16/#17, 25 USDX + ~2.59 XLM): '+
+    '<a href="proof.html">see the transactions</a>. In real use the PIN is told '+
+    'separately and never shown next to the link.';
+  $('wa-link').href=waLink(waClaimText({amount:share.amount??'',label:share.label??'',
+    link,secondsLeft:share.secondsLeft??null,asset:share.asset??'XLM'}));
+  $('qr').scrollIntoView({block:'start'});}
+$('copy-link').onclick=e=>copyWithFeedback(e.currentTarget,lastLink);
+$('result-cancel').onclick=async()=>{
+  const el=$('result-cancel-out');
+  const m=/#([vtd])\.(\d+)\./.exec(lastLink||'');
+  if(!m){el.className='msg err';el.textContent='No envelope to cancel yet.';return;}
+  if(m[1]==='d'){
+    const cs=loadClaims(),c=cs[m[2]];
+    if(!c||c.status!=='open'){el.className='msg err';el.textContent='This demo envelope is already '+(c?c.status:'gone')+'.';return;}
+    if(!confirm(`Cancel this demo envelope (${c.amount} ${c.asset||'XLM'} for ${c.label||'—'}) and take the money back? The claim link stops working.`))return;
+    c.status='cancelled';saveClaims(cs);render();
+    el.className='msg ok';el.textContent=`Cancelled — ${c.amount} ${c.asset||'XLM'} back to the sender (simulation). The recipient link is dead.`;
+    return;}
+  if(m[1]==='t'){el.className='msg err';el.textContent='This envelope is on the legacy v2 contract, which has no cancel — it refunds after the deadline.';return;}
+  await cancelEnvelope(m[2],el);render();};
+$('copy-code').onclick=e=>copyWithFeedback(e.currentTarget,$('code-val').textContent);
+$('unlock-type').onchange=()=>{const code=$('unlock-type').value==='code';
+  $('pin-wrap').hidden=code;$('code-note').hidden=!code;};
+function newClaimCode(){const abc='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const raw=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>abc[b%32]).join('');
+  return raw.replace(/(.{4})(?=.)/g,'$1-');}
+$('share-link').onclick=e=>shareOrCopy({title:'TitipKlaim',text:'Claim your money with the PIN I sent separately:',url:lastLink},e.currentTarget);
+
+const sendFingerprint=()=>[$('amount').value,$('label').value,$('asset').value,$('unlock-type').value,$('pin').value,$('deadline-single').value,$('mins').value,mode].join('|');
+for(const id of ['amount','label','asset','unlock-type','pin','deadline-single','mins'])
+  $(id).addEventListener('input',()=>{if(reviewArmed&&reviewArmed!==sendFingerprint()){reviewArmed=null;$('send-review').hidden=true;$('create').textContent='Review before locking';}});
+$('create').onclick=async()=>{const useCode=$('unlock-type').value==='code';
+  const pin=useCode?newClaimCode():$('pin').value;
+  const out=$('out');out.className='msg';
+  let review;try{
+    const asset0=mode==='d'?assetByCode(demoAsset):selectedAsset();
+    const dl=mode==='d'?`${$('mins').value} minutes (demo)`:`${deadlineOption($('deadline-single').value).label} — about ${new Date(deadlineAtFor($('deadline-single').value)).toLocaleString()}`;
+    review=reviewModel({amountRaw:$('amount').value,label:$('label').value,assetCode:asset0.code,
+      deadlineLabel:dl,totalText:$('activation-note').textContent||'Offline demo — no funds move.',
+      unlockType:(useCode||judgeBypass)?'code':'pin',pin:(useCode||judgeBypass)?null:pin}); // judge demo PIN is published simulation, exempt
+  }catch(e){out.className='msg err';out.textContent=e.message;return;}
+  const amount=review.canonical,stroops=review.stroops;
+  if(!judgeBypass&&reviewArmed!==sendFingerprint()){
+    reviewArmed=sendFingerprint();out.textContent='';
+    const el=$('send-review');el.hidden=false;
+    el.innerHTML=`<b>Read it back before locking:</b><p class="big-amount">${esc(review.headline)}</p>`+
+      review.lines.map(l=>`<p class="small">${esc(l)}</p>`).join('')+
+      review.warnings.map(w=>`<p class="small warn">⚠ ${esc(w)}</p>`).join('');
+    $('create').textContent=`Confirm — lock ${review.headline}`;
+    el.scrollIntoView({block:'center'});return;}
+  reviewArmed=null;$('send-review').hidden=true;$('create').textContent='Review before locking';
+  $('create').disabled=true;
+  try{
+    const secret=newSecret(),nonce=crypto.getRandomValues(new Uint32Array(1))[0];
+    out.textContent='Encrypting claim secret with your PIN…';
+    const commit=await commitment(secret,nonce);
+    $('code-box').hidden=!useCode;if(useCode)$('code-val').textContent=pin;
+    if(mode==='d'){
+      const blob=await encryptSecret(secret,pin);
+      const cs=loadClaims(),id=Object.keys(cs).length+1;
+      const demoSecs=demoExpirySeconds??Number($('mins').value)*60;
+      cs[id]={id,nonce,amount,label:$('label').value,sender:freshAddress(),status:'open',commits:{},
+        expiryLedger:ledgerNow()+demoSecs,commitment:commit,asset:demoAsset};
+      saveClaims(cs);
+      showResult(claimUrl('d',id,blob),{amount,label:$('label').value,secondsLeft:demoSecs,asset:demoAsset});
+      out.className='msg ok';out.textContent=demoAsset==='USDX'
+        ?`Demo claim #${id}: sender locks 25 USDX + 2.6 XLM activation float (two balances). Recipient starts with no wallet, 0 XLM, no trustline.`
+        :`Demo claim #${id} created on this device.`;
+      if(demoExpirySeconds){refundWatch={id,amount};
+        $('refund-watch').hidden=false;
+        $('refund-watch-title').textContent='⏳ Nobody claims this one…';
+        $('refund-count').textContent=demoSecs+'s';
+        $('refund-watch').scrollIntoView({block:'center'});}
+      else{$('refund-watch').hidden=true;refundWatch=null;}
+    }else{
+      if(!wallet)throw new Error('Connect a wallet first (Freighter or in-page testnet wallet).');
+      const bal=await S.xlmBalance(wallet.address);
+      if(bal===null)throw new Error('Wallet account is not funded on testnet yet.');
+      const asset=selectedAsset();
+      const plan=asset.native?planActivation(stroops):planAssetClaim(asset,stroops);
+      const floatStroops=asset.native?plan.activationStroops:plan.floatStroops;
+      const floatXlm=asset.native?plan.activationXlm:plan.floatXlm;
+      const senderAcct=await S.accountJson(wallet.address).catch(()=>null);
+      const senderMin=senderAcct?minBalanceStroops(senderAcct):10000000n;
+      const sponsorLock=10000000n; // sender sponsors activation reserve until sweep
+      if(asset.native){
+        const need=plan.senderTotalStroops+senderMin+sponsorLock+1000000n;
+        if(xlmToStroops(bal)<need)throw new Error(`Balance ${bal} XLM does not cover ${plan.senderTotalXlm} XLM (${amount} claim + ${plan.activationXlm} activation) plus your reserve, the 1 XLM sponsor lock (released after claim/refund sweep) and fees. Nothing funded.`);
+      }else{
+        const assetBal=await S.assetBalance(wallet.address,asset);
+        if(assetBal===null)throw new Error(`No ${asset.code} trustline yet — press “Get 100 test USDX (faucet)” first.`);
+        if(xlmToStroops(assetBal)<stroops)throw new Error(`${asset.code} balance ${assetBal} does not cover ${amount} ${asset.code}. Get more from the faucet.`);
+        if(xlmToStroops(bal)<floatStroops+senderMin+sponsorLock+1000000n)throw new Error(`XLM balance ${bal} does not cover the ${floatXlm} XLM activation float plus your reserve, the 1 XLM sponsor lock (released after sweep) and fees. Nothing funded.`);
+      }
+      // Activation wallet first: sender-funded, seed PIN-encrypted in the
+      // link. It creates the recipient's wallet at claim time, so the
+      // recipient path needs no friendbot (which mainnet does not have).
+      const activation=await S.localWallet();
+      const blob=await encryptPayload(packPayload(secret,activation.seedHex),pin);
+      safeSet('session','tk-activation-pending',
+        JSON.stringify({address:activation.address,secret:activation.secret}));
+      out.textContent=`Funding the activation wallet (${floatXlm} XLM) that will create their wallet${asset.native?'':' and sponsor its '+asset.code+' trustline'} — approve in your wallet if asked…`;
+      const actTx=await S.fundActivation(wallet,activation,floatStroops);
+      out.textContent='Reading testnet ledger…';
+      const now=await S.latestLedger();
+      const dl=$('deadline-single').value,expiryLedger=expiryLedgerFor(dl,now);
+      out.textContent='Locking funds in the escrow contract — approve in your wallet if asked…';
+      let res;
+      try{res=await S.createOnChain(wallet,{amountStroops:stroops,expiryLedger,nonce,commitmentHex:commit,tokenSac:asset.sac});}
+      catch(e){throw new Error(`${e.message} Activation wallet ${activation.address} is already funded (${floatXlm} XLM); its secret is kept for this tab session only — retry the lock, or reclaim it from that wallet.`);}
+      safeRemove('session','tk-activation-pending');
+      const link=claimUrl('v',res.claimId,blob);
+      const sent=loadSent();
+      sent.unshift({id:res.claimId,contractId:S.CONTRACT_ID,amount,asset:asset.code,label:$('label').value,expiryLedger,link,
+        tx:res.hash,activationTx:actTx.hash,activationAddress:activation.address,
+        status:'open',created:Date.now(),
+        deadlineAt:deadlineAtFor(dl)});
+      saveSent(sent);
+      showResult(link,{amount,label:$('label').value,secondsLeft:deadlineOption(dl).seconds,asset:asset.code});
+      out.className='msg ok';
+      out.innerHTML=(asset.native
+        ?`Locked ${plan.senderTotalXlm} XLM total (${amount} claim + ${plan.activationXlm} activation). `
+        :`Locked ${amount} ${asset.code} + ${floatXlm} XLM activation float. `)+
+        `Claim #${res.claimId} is on testnet — `+
+        `<a href="${S.EXPLORER_TX(res.hash)}" target="_blank" rel="noopener">escrow tx</a> · `+
+        `<a href="${S.EXPLORER_TX(actTx.hash)}" target="_blank" rel="noopener">activation tx</a>. `+
+        `Share the QR/link, and the PIN/code separately.`;
+    }
+  }catch(e){out.className='msg err';out.textContent=friendlyError(e.message);}
+  $('create').disabled=false;render();};
+
+function countdownHtml(c){const left=rowSecondsLeft(c);
+  if(left===null)return '';
+  return ` · <span class="countdown ${urgency(left)}" data-countdown="${c.deadlineAt}">`+
+    `${left>0?`⏳ ${formatCountdown(left)} left`:'⏳ expired — refund open'}</span>`;}
+async function cancelEnvelope(id,el){
+    const row=loadSent().find(x=>x.id==id);
+    if(!wallet){el.className='msg err';el.textContent='Connect the sender wallet first — only the sender can cancel.';return;}
+    el.className='msg';el.textContent='Checking chain state before cancel…';
+    try{
+      const cid=rowContract(row||{});
+      const [chain,now]=await Promise.all([S.getOnChain(id,cid),S.latestLedger()]);
+      const gate=claimRaceGate({status:chain?.status,nowLedger:now,expiryLedger:chain?.expiryLedger,phase:'cancel'});
+      if(gate.verdict==='block')throw new Error(gate.reason==='already-claimed'
+        ?'Already claimed by the recipient — a landed claim is final, nothing to cancel.'
+        :gate.reason==='already-cancelled'?'Already cancelled — the money is back with the sender.'
+        :gate.reason==='already-refunded'?'Already refunded to the sender.'
+        :gate.reason==='expired-refund-to-sender'?'Past the deadline — use Refund (after deadline) instead; nothing sent.'
+        :'Could not confirm this claim on-chain; nothing sent.');
+      if(chain.sender!==wallet.address)throw new Error('Connected wallet is not this envelope\'s sender — only the sender can cancel. Nothing sent.');
+      const amt=S.stroopsToXlm(chain.amountStroops),asset=row?.asset||'XLM';
+      if(!confirm(`Cancel claim #${id} and take back ${amt} ${asset}${row?.label?' for '+row.label:''}?\n\nThe claim link stops working immediately. If the recipient claims first, that claim is final. The activation float, if any, stays reclaimable per row with the envelope code.`)){
+        el.textContent='Cancel aborted — nothing moved.';return;}
+      el.textContent='Cancelling on testnet…';
+      const res=await S.cancelOnChain(wallet,id,cid);
+      el.className='msg ok';
+      el.innerHTML=`Cancelled — ${amt} ${asset} back to your wallet — <a href="${S.EXPLORER_TX(res.hash)}" target="_blank" rel="noopener">view transaction</a>.`;
+      const sent=loadSent(),r=sent.find(x=>x.id==id);
+      if(r){r.status='cancelled';r.cancelTx=res.hash;saveSent(sent);}
+      setTimeout(render,1200);
+    }catch(e){el.className='msg err';el.textContent=friendlyError(e.message);}}
+function render(){
+  const rows=[];
+  const all=mode==='t'?loadSent():[];
+  if(mode==='t'){const sum=summarizeHistory(all);
+    const pastDue=all.filter(c=>{const l=rowSecondsLeft(c);return l!==null&&l<=0;}).length;
+    $('history-summary').textContent=all.length
+      ?`${sum.counts.open} open (${sum.openXlm} XLM) · ${sum.counts.claimed} claimed (${sum.claimedXlm} XLM) · ${sum.counts.refunded} refunded (${sum.refundedXlm} XLM) · ${sum.counts.cancelled} cancelled (${sum.cancelledXlm} XLM)`+
+        Object.entries(sum.byAsset).map(([code,t])=>` · ${code}: ${t.open} open / ${t.claimed} claimed / ${t.refunded} refunded / ${t.cancelled} cancelled`).join('')+
+        (pastDue?` · ${pastDue} past deadline — refund open`:'')
+      :'No claims yet — lock money above or fund a batch.';
+    const shown=filterHistory(all,{filter:$('history-filter').value,query:$('history-search').value});
+    if(all.length&&!shown.length)rows.push('<small>No claims match this filter/search.</small>');
+    for(const c of shown)rows.push(
+    `<div class="claim-row"><b>#${c.id}</b> ${esc(c.amount)} ${esc(c.asset||'XLM')} → ${esc(c.label||'—')} · `+
+    `<span class="status ${esc(c.status)}">${esc(c.status)}</span>${countdownHtml(c)}<br>`+
+    `<small>${Number.isFinite(c.expiryLedger)?'deadline ledger '+c.expiryLedger:'deadline not on this device yet — Check status reads it from chain'}${c.tx?` · <a href="${S.EXPLORER_TX(c.tx)}" target="_blank" rel="noopener">tx</a>`:''}${c.recovered?' · recovered from '+esc(c.recovered)+' CSV':''}</small><br>`+
+    `<button class="ghost small" data-check="${c.id}">Check status</button> `+
+    (c.link?`<button class="ghost small" data-qr="${c.id}">Show QR again</button> `:'')+
+    (c.status==='open'&&c.link?`<a href="${esc(waLink(waClaimText({amount:c.amount,label:c.label,link:c.link,secondsLeft:rowSecondsLeft(c),asset:c.asset||'XLM'})))}" target="_blank" rel="noopener"><button class="ghost small" type="button">WhatsApp resend</button></a> `:'')+
+    `<button class="ghost small" data-refund-t="${c.id}">Refund (after deadline)</button> `+
+    (c.status==='open'&&rowContract(c)===S.CONTRACT_ID?`<button class="ghost small" data-cancel-t="${c.id}">Cancel &amp; reclaim</button> `:'')+
+    (c.activationAddress?`<button class="ghost small" data-reclaim="${c.id}">Reclaim activation</button>`:'')+
+    `<p class="msg" aria-live="polite" id="row-${c.id}"></p></div>`);}
+  else{const cs=loadClaims(),now=ledgerNow();
+    for(const c of Object.values(cs))rows.push(
+      `<div class="claim-row"><b>#${c.id}</b> ${esc(c.amount)} ${esc(c.asset||'XLM')} → ${esc(c.label||'—')} · `+
+      `<span class="status ${esc(c.status)}">${esc(c.status)}</span>`+
+      `${c.status==='open'?` · <span class="countdown ${urgency(c.expiryLedger-now)}">${c.expiryLedger>now?`⏳ ${formatCountdown(c.expiryLedger-now)} left`:'⏳ expired'}</span>`:''}`+
+      `${c.status==='open'&&now>c.expiryLedger?` <button class="ghost small" data-refund-d="${c.id}">Refund to sender</button>`:''}`+
+      `${c.status==='open'&&now<=c.expiryLedger?` <button class="ghost small" data-cancel-d="${c.id}">Cancel &amp; reclaim</button>`:''}</div>`);}
+  $('list').innerHTML=rows.join('')||(mode==='t'?'':'<small>None yet.</small>');
+  document.querySelectorAll('[data-refund-d]').forEach(b=>b.onclick=()=>{
+    const cs=loadClaims();cs[b.dataset.refundD].status='refunded';saveClaims(cs);render();});
+  document.querySelectorAll('[data-cancel-d]').forEach(b=>b.onclick=()=>{
+    const cs=loadClaims(),c=cs[b.dataset.cancelD];
+    if(!confirm(`Cancel this demo envelope (${c.amount} ${c.asset||'XLM'} for ${c.label||'—'}) and take the money back? The claim link stops working.`))return;
+    c.status='cancelled';saveClaims(cs);render();});
+  document.querySelectorAll('[data-cancel-t]').forEach(b=>b.onclick=()=>
+    cancelEnvelope(b.dataset.cancelT,$('row-'+b.dataset.cancelT)));
+
+  document.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>{
+    const c=loadSent().find(x=>x.id==b.dataset.qr);if(c)showResult(c.link);});
+  document.querySelectorAll('[data-check]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.check,el=$('row-'+id);el.textContent='Checking testnet…';
+    try{const [claim,now]=await Promise.all([S.getOnChain(id,rowContract(loadSent().find(x=>x.id==id)||{})),S.latestLedger()]);
+      if(!claim){el.textContent='Claim not found on-chain.';return;}
+      const sent=loadSent(),row=sent.find(x=>x.id==id);
+      if(row){row.status=claim.status;row.expiryLedger=claim.expiryLedger;
+        row.amount=S.stroopsToXlm(claim.amountStroops);
+        row.asset=assetBySac(claim.token)?.code||row.asset||'XLM';
+        if(claim.status==='open')row.deadlineAt=Date.now()+(claim.expiryLedger-now)*5000;
+        saveSent(sent);}
+      el.textContent=`On-chain: ${claim.status}, ${S.stroopsToXlm(claim.amountStroops)} ${row?.asset||'XLM'}, `+
+        `deadline ledger ${claim.expiryLedger} (now ${now}).`;
+      setTimeout(render,1200);
+    }catch(e){el.className='msg err';el.textContent=e.message;}});
+  document.querySelectorAll('[data-reclaim]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.reclaim,el=$('row-'+id),c=loadSent().find(x=>x.id==id);
+    if(!wallet){el.className='msg err';el.textContent='Connect your wallet first — activation leftover merges back to it.';return;}
+    el.className='msg';el.textContent='Checking activation wallet on testnet…';
+    try{
+      const asset=assetByCode(c.asset||'XLM');
+      // Preview BEFORE the PIN: exact recovery numbers from chain state.
+      // Created-but-never-revealed recipients used to strand the whole
+      // float (blocked-sponsoring); rescue lifts them to reserve+buffer,
+      // revokes, merges the rest back. Principal escrow untouched.
+      const prev=await S.activationRescuePreview(c.activationAddress,asset);
+      if(prev.status==='gone')throw new Error('Activation wallet is already gone (swept to the recipient or reclaimed).');
+      if(prev.status==='blocked')throw new Error(prev.reason);
+      const ask=prev.status==='merge-only'
+        ?`Reclaim ${prev.netRecoverableXlm} XLM activation leftover to your wallet?`
+        :`Recipient wallet was created but this claim was never revealed, so the activation float is stranded. Rescue: recipient keeps ${prev.recipientKeepsXlm} XLM (their reserve + fee buffer, claim stays claimable), you recover ~${prev.netRecoverableXlm} XLM net`+
+         (prev.senderTopupXlm!=='0'?` after a temporary ${prev.senderTopupXlm} XLM top-up from your wallet that merges back in the same flow`:'')+
+         `. The locked ${esc(c.amount)} ${esc(c.asset||'XLM')} principal is not touched. Continue?`;
+      if(!confirm(ask)){el.textContent='Reclaim cancelled — nothing moved.';return;}
+      const pin=prompt('PIN/code for claim #'+id+' (decrypts the activation seed from the stored link, on this device only):');
+      if(!pin){el.textContent='Reclaim cancelled — nothing moved.';return;}
+      el.textContent='Reclaiming activation leftover…';
+      const blob=c.link.split('.').pop();
+      const {activationSeedHex}=unpackPayload(await decryptPayload(blob,pin.trim()));
+      if(!activationSeedHex)throw new Error('This claim link carries no activation wallet.');
+      const activation=await S.localWalletFromSeed(activationSeedHex);
+      if(activation.address!==c.activationAddress)
+        throw new Error('Decrypted activation wallet does not match this row; nothing was moved.');
+      const res=await S.rescueActivation(activation,wallet,asset);
+      el.className='msg ok';
+      el.innerHTML=`Activation rescued — ~${res.netRecoveredXlm} XLM net merged back to your wallet`+
+        (res.recipientKeepsXlm?`, recipient wallet keeps ${res.recipientKeepsXlm} XLM reserve+fees`:'')+
+        ` — <a href="${S.EXPLORER_TX(res.hash)}" target="_blank" rel="noopener">view transaction</a>.`;
+    }catch(e){el.className='msg err';el.textContent=e.message;}});
+  document.querySelectorAll('[data-refund-t]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.refundT,el=$('row-'+id);
+    if(!wallet){el.className='msg err';el.textContent='Connect a wallet first — refund pays the original sender, anyone can trigger it.';return;}
+    el.textContent='Checking chain state before refund…';
+    try{ // expiry-race gate (SISIR16): fresh status+ledger, named block
+      const cid=rowContract(loadSent().find(x=>x.id==id)||{});
+      const [chain,now]=await Promise.all([S.getOnChain(id,cid),S.latestLedger()]);
+      const gate=claimRaceGate({status:chain?.status,nowLedger:now,expiryLedger:chain?.expiryLedger,phase:'refund'});
+      if(gate.verdict==='block')throw new Error(gate.reason==='already-claimed'
+        ?'Already claimed by the recipient — nothing to refund.'
+        :gate.reason==='already-refunded'?'Already refunded to the sender.'
+        :gate.reason==='recipient-can-still-claim'
+        ?`Recipient can still claim until ledger ${gate.lastRevealLedger} (now ${now}); refund opens at ledger ${gate.refundFromLedger}. Nothing sent.`
+        :'Could not confirm this claim on-chain; nothing sent.');
+      el.textContent='Sending refund…';
+      const res=await S.refundOnChain(wallet,id,cid);
+      el.className='msg ok';
+      el.innerHTML=`Refunded to the sender — <a href="${S.EXPLORER_TX(res.hash)}" target="_blank" rel="noopener">view transaction</a>.`;
+      const sent=loadSent(),row=sent.find(x=>x.id==id);
+      if(row){row.status='refunded';saveSent(sent);}
+    }catch(e){el.className='msg err';el.textContent=e.message+' (refund opens only after the deadline ledger.)';}});
+}
+
+// --- Batch amplop: distribution desk over the same deployed escrow --------
+// Each row = its own claim + unique strong code. Funded rows are keyed by
+// batch fingerprint+index in the sent list, so a retry after partial
+// failure (or reload) skips them instead of paying twice. Codes live only
+// in this page's memory + the printed voucher/manifest the organizer keeps.
+let batchEnvelopes=[];
+const batchAsset=()=>assetByCode($('batch-asset').value);
+function batchPreview(){
+  const asset=batchAsset();
+  $('batch-amount-hint').textContent=`Label, amount in ${asset.code} — max 10 per batch`;
+  $('batch-asset-note').textContent=asset.native?''
+    :`Stablecoin batch: principal in ${asset.code} + 2.6 XLM sponsored activation per envelope (two balances). Each recipient wallet AND its ${asset.code} trustline are created/sponsored at claim time — no friendbot, no XLM or trustline needed on their side. Need ${asset.code}? Use the faucet in the single-claim card above.`;
+  const r=parseBatchList($('batch-list').value,asset.code),el=$('batch-preview');
+  if(r.errors.length){el.className='msg err';el.textContent=r.errors.join(' · ');return r;}
+  const plan=planBatch(r.rows,{asset});
+  el.className='msg ok';
+  el.textContent=asset.native
+    ?`${r.rows.length} envelope(s), total ${r.totalXlm} XLM`+
+     (mode==='t'?` + ${plan.activationXlm} XLM sponsored activation (${plan.activationPerClaimXlm}/envelope, creates each recipient wallet — no friendbot) + ~0.1 XLM/envelope fee reserve + ${plan.sponsorLockXlm} XLM sponsor lock (1/envelope in your own minimum balance, released as each envelope settles) + ${plan.senderMinXlm} XLM your reserve = ${plan.neededXlm} XLM balance needed upfront · deadline ${deadlineOption($('deadline-batch').value).label}`:' (offline demo, no activation)')
+    :`${r.rows.length} envelope(s), total ${plan.principalAmount} ${asset.code} principal + ${plan.activationXlm} XLM sponsored activation (2.6/envelope, creates each recipient wallet + ${asset.code} trustline — no friendbot) + ~0.1 XLM/envelope fee reserve + ${plan.sponsorLockXlm} XLM sponsor lock (1/envelope, released as envelopes settle) + ${plan.senderMinXlm} XLM your reserve = two balances needed upfront: ${plan.neededAssetAmount} ${asset.code} and ${plan.neededXlm} XLM · deadline ${deadlineOption($('deadline-batch').value).label}`;
+  el.textContent+=(r.duplicates.length?` — warning: duplicate label(s): ${r.duplicates.join(', ')} — check these are really different people.`:'');
+  el.textContent+=(r.headerSkipped?` — 1 header row skipped.`:'')
+    +(r.ignoredColumns?.length?` — ignored columns: ${r.ignoredColumns.join('; ')}.`:'');
+  return r;
+}
+$('batch-list').addEventListener('input',batchPreview);
+$('batch-asset').addEventListener('change',batchPreview);
+$('deadline-batch').addEventListener('change',batchPreview);
+const strongCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const b=crypto.getRandomValues(new Uint8Array(12));
+  const s=[...b].map(x=>A[x%A.length]).join('');
+  return `${s.slice(0,4)}-${s.slice(4,8)}-${s.slice(8,12)}`;};
+function renderVouchers(){
+  $('batch-actions').hidden=!batchEnvelopes.length;
+  const r=reconcileBatch(batchEnvelopes);
+  $('batch-reconcile').textContent=batchEnvelopes.length
+    ?`${r.counts.open} open (${r.openAmount} ${r.asset}) · ${r.counts.claimed} claimed (${r.claimedAmount} ${r.asset}) · ${r.counts.refunded} refunded (${r.refundedAmount} ${r.asset})`+
+     (r.counts.failed?` · ${r.counts.failed} failed`:'')+(r.counts.pending?` · ${r.counts.pending} pending`:'')+
+     (r.activationXlm!=='0'?` · activation funded ${r.activationXlm} XLM (lands with recipients / reclaimable)`:'')
+    :'';
+  $('batch-vouchers').innerHTML=batchEnvelopes.map(e=>
+    `<div class="voucher"><div class="voucher-head"><b>${esc(e.label)}</b><span>${esc(e.amount)} ${esc(e.asset||'XLM')}</span></div>`+
+    (e.claimId!=null?` · claim #${e.claimId}`:'')+` · <span class="status ${esc(e.status)}">${esc(e.status)}</span><br>`+
+    (e.link?`<div class="voucher-qr">${qrSvgSafe(e.link)}</div><div class="linkbox">${esc(e.link)}</div>`+
+      `Claim code: <code>${esc(e.code)}</code><br>`+
+      `<small>sponsored activation included — recipient wallet${e.asset&&e.asset!=='XLM'?' + '+esc(e.asset)+' trustline':''} created at claim, no friendbot`+
+      (e.activationTx?` · <a href="${S.EXPLORER_TX(e.activationTx)}" target="_blank" rel="noopener">activation tx</a>`:'')+
+      (e.tx?` · <a href="${S.EXPLORER_TX(e.tx)}" target="_blank" rel="noopener">escrow tx</a>`:'')+`</small>`
+      :`<small>${esc(e.error||'not funded yet')}</small>`)+`</div>`).join('');
+  if(batchEnvelopes.some(e=>e.link)&&typeof globalThis.qrcode!=='function')
+    loadQrEncoder().then(ok=>{if(ok)renderVouchers();});
+}
+$('agent-plan').onclick=async()=>{
+  const out=$('batch-out');out.className='msg';
+  try{
+    const asset=batchAsset();
+    let balanceXlm=null,assetBalance=null;
+    if(mode==='t'&&wallet){balanceXlm=await S.xlmBalance(wallet.address).catch(()=>null);
+      if(!asset.native)assetBalance=await S.assetBalance(wallet.address,asset).catch(()=>null);}
+    const plan=buildAgentPlan($('batch-list').value,{asset:asset.code,balanceXlm,assetBalance});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}));
+    a.download='titipklaim-agent-plan.json';a.click();URL.revokeObjectURL(a.href);
+    out.className=plan.ok?'msg ok':'msg err';
+    out.textContent=plan.ok
+      ?`Agent plan exported (dry-run, no codes): ${plan.totals.count} envelopes, needed ${plan.totals.neededXlm} XLM, fingerprint ${plan.fingerprint}. Nothing funded — a human funds it here.`
+      :'Agent plan has violations: '+plan.violations.map(v=>v.detail).join('; ');
+  }catch(err){out.className='msg err';out.textContent=friendlyError(err.message);}};
+$('agent-import').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ const imp=importAgentPlan(await f.text());const out=$('batch-out');
+ if(!imp.ok){out.className='msg err';out.textContent='Agent plan import rejected — list unchanged: '+imp.errors.join('; ');return;}
+ $('batch-list').value=imp.batchText;
+ if(imp.asset)$('batch-asset').value=imp.asset;
+ batchPreview();
+ out.className='msg ok';
+ out.textContent=`Agent plan imported for your review: ${imp.totals.count} envelopes (${imp.asset||'XLM'}), ${imp.totals.neededAssetAmount&&imp.totals.neededAssetAmount!=='0'?imp.totals.neededAssetAmount+' '+(imp.asset||'XLM')+' + ':''}${imp.totals.neededXlm} XLM incl. ${imp.totals.activationXlm} XLM activation + reserve, fingerprint ${imp.fingerprint}. Nothing funded - check the list, then press Fund all envelopes.`;};
+$('batch-create').onclick=async()=>{
+  const out=$('batch-out');out.className='msg';
+  const asset=batchAsset();
+  const r=batchPreview();
+  if(r.errors.length){out.className='msg err';out.textContent=r.errors.join(' · ');return;}
+  if(mode==='t'&&!wallet){out.className='msg err';out.textContent='Connect a wallet first — envelopes fund from it.';return;}
+  const fp=batchFingerprint(r.rows,asset.code);
+  // Resume: envelopes already funded under this fingerprint (this page
+  // session or a previous one, via the sent list) are reused, never
+  // re-funded. Codes for resumed rows are gone from this device by
+  // design — the voucher/manifest from funding time is the only copy.
+  const legacyFp=batchFingerprintLegacy(r.rows,asset.code); // SISIR66 pre-canonical funded batches still resume
+  const orderedFp=batchFingerprintOrdered(r.rows,asset.code); // SISIR69 pre-order-insensitivity batches still resume
+  // SISIR69: prior envelopes match by row identity (canonical label +
+  // amount), consumed once -- a reordered retry must reuse the same
+  // envelopes, not remap them by index or re-fund the batch.
+  const priorPool=batchEnvelopes.filter(e=>(e.fingerprint===fp||e.fingerprint===legacyFp||e.fingerprint===orderedFp)&&e.link);
+  const sentMatches=matchBatchResume(r.rows,loadSent(),asset.code);
+  batchEnvelopes=r.rows.map((row,i)=>{
+    const pi=priorPool.findIndex(e=>canonicalBatchLabel(e.label)===canonicalBatchLabel(row.label)&&e.amount===row.amount);
+    if(pi>=0)return priorPool.splice(pi,1)[0];
+    const sent=sentMatches[i];
+    return {index:i,label:row.label,amount:row.amount,stroops:row.stroops,
+      asset:asset.code,code:'',status:'pending',fingerprint:fp,mode,
+      ...(sent?{code:'',claimId:sent.id,contractId:sent.contractId,link:sent.link,tx:sent.tx,status:sent.status,
+        activationTx:sent.activationTx,activationAddress:sent.activationAddress,
+        activationFunded:!!sent.activationAddress}:{})};
+  });
+  for(const e of batchEnvelopes)if(!e.link&&!e.code)e.code=strongCode();
+  $('batch-create').disabled=true;renderVouchers();
+  try{
+    const pending=batchEnvelopes.filter(e=>!e.link);
+    if(mode==='t'&&pending.length){
+      const bal=await S.xlmBalance(wallet.address);
+      const assetBal=asset.native?null:await S.assetBalance(wallet.address,asset);
+      const assetBalStroops=assetBal==null?0n:xlmToStroops(assetBal);
+      const senderAcct=await S.accountJson(wallet.address).catch(()=>null);
+      const plan=planBatch(pending.map(e=>({stroops:e.stroops})),
+        {balanceStroops:xlmToStroops(bal),asset,assetBalanceStroops:assetBalStroops,
+         senderMinStroops:senderAcct?minBalanceStroops(senderAcct):10000000n});
+      if(plan.affordable===false)throw new Error(asset.native
+        ?`Balance ${bal} XLM does not cover ${plan.neededXlm} XLM (envelopes + ${plan.activationXlm} XLM activation + fee reserve + ${plan.sponsorLockXlm} XLM sponsor lock + your reserve). Nothing funded.`
+        :`Balances do not cover this batch: need ${plan.neededAssetAmount} ${asset.code} principal and ${plan.neededXlm} XLM activation/reserve (two balances). Nothing funded.`);
+    }
+    for(const e of batchEnvelopes){
+      if(e.link)continue; // already funded — retry never double-pays
+      e.status='pending';e.error=null;renderVouchers();
+      out.textContent=`Funding envelope ${e.index+1}/${batchEnvelopes.length} - ${e.label} (${e.amount} ${asset.code})...`;
+      try{
+        const secret=newSecret(),nonce=crypto.getRandomValues(new Uint32Array(1))[0];
+        const commit=await commitment(secret,nonce);
+        if(mode==='d'){
+          const blob=await encryptSecret(secret,e.code);
+          const cs=loadClaims(),id=Math.max(0,...Object.keys(cs).map(Number))+1;
+          cs[id]={id,nonce,amount:e.amount,label:e.label,sender:freshAddress(),status:'open',
+            commits:{},expiryLedger:ledgerNow()+Number($('mins').value)*60,commitment:commit};
+          saveClaims(cs);
+          e.claimId=id;e.link=claimUrl('d',id,blob);
+        }else{
+          // Sender-funded activation per envelope (SISIR4): seed rides
+          // code-encrypted in the v2 voucher link; recipient needs no
+          // friendbot. Pending activation is kept (envelope + tab
+          // session, keyed fp:index) so a retry after a partial failure
+          // reuses the SAME funded activation wallet instead of
+          // orphaning the float or funding a second one.
+          const pendKey=`tk-batch-activation-${fp}-${e.index}`;
+          let activation=e.pendingActivation||null;
+          if(!activation){
+            const saved=JSON.parse(safeGet('session',pendKey)||'null');
+            activation=saved?.secret?await S.localWallet(saved.secret):await S.localWallet();
+            e.pendingActivation=activation;
+            safeSet('session',pendKey,JSON.stringify(
+              {address:activation.address,secret:activation.secret}));
+          }
+          const blob=await encryptPayload(packPayload(secret,activation.seedHex),e.code);
+          if(!e.activationFunded){
+            const bal=await S.xlmBalance(activation.address).catch(()=>null);
+            if(bal===null){
+              const floatStroops=asset.native?activationFundStroops(e.stroops):asset.floatStroops;
+              out.textContent=`Funding activation for envelope ${e.index+1}/${batchEnvelopes.length} - ${e.label} (${asset.native?'1.3':'2.6'} XLM sponsored, creates their wallet${asset.native?'':' + '+asset.code+' trustline'})...`;
+              const actTx=await S.fundActivation(wallet,activation,floatStroops);
+              e.activationTx=actTx.hash;
+            }
+            e.activationFunded=true;
+            e.activationAddress=activation.address;
+            e.activationStroops=Number(asset.native?activationFundStroops(e.stroops):asset.floatStroops);
+          }
+          const now=await S.latestLedger();
+          const dl=$('deadline-batch').value,expiryLedger=expiryLedgerFor(dl,now);
+          const res=await S.createOnChain(wallet,
+            {amountStroops:e.stroops,expiryLedger,nonce,commitmentHex:commit,tokenSac:asset.sac});
+          e.claimId=res.claimId;e.tx=res.hash;e.expiryLedger=expiryLedger;
+          e.link=claimUrl('v',res.claimId,blob);e.contractId=S.CONTRACT_ID;
+          safeRemove('session',pendKey);delete e.pendingActivation;
+          const sent=loadSent();
+          sent.unshift({id:res.claimId,contractId:S.CONTRACT_ID,amount:e.amount,asset:asset.code,label:e.label,expiryLedger,
+            link:e.link,tx:res.hash,activationTx:e.activationTx||null,
+            activationAddress:e.activationAddress,
+            status:'open',created:Date.now(),batch:fp,
+            deadlineAt:deadlineAtFor(dl)});
+          saveSent(sent);
+        }
+        e.status='open';
+      }catch(err){e.status='failed';e.error=err.message;}
+      renderVouchers();
+    }
+    const ok=batchEnvelopes.filter(e=>e.link).length;
+    out.className=ok===batchEnvelopes.length?'msg ok':'msg err';
+    out.textContent=ok===batchEnvelopes.length
+      ?`All ${ok} envelopes funded. Print the vouchers or download the manifest now — codes are not stored.`
+      :`${ok}/${batchEnvelopes.length} envelopes funded. Failed rows are marked; press Fund again to retry only those.`;
+  }catch(err){out.className='msg err';out.textContent=friendlyError(err.message);}
+  $('batch-create').disabled=false;renderVouchers();render();
+};
+$('batch-print').onclick=()=>window.print();
+$('batch-manifest').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([batchManifestCsv(batchEnvelopes)],{type:'text/csv'}));
+  a.download='titipklaim-batch-manifest.csv';a.click();URL.revokeObjectURL(a.href);};
+$('batch-check').onclick=async()=>{
+  const out=$('batch-out');out.className='msg';out.textContent='Checking envelope statuses…';
+  for(const e of batchEnvelopes){
+    if(e.claimId==null)continue;
+    try{
+      if(e.mode==='d'){const c=loadClaims()[e.claimId];
+        if(c)e.status=c.status==='open'&&ledgerNow()>c.expiryLedger?'open':c.status;}
+      else{const c=await S.getOnChain(e.claimId,rowContract(e));if(c)e.status=c.status;}
+    }catch(err){e.error=err.message;}
+  }
+  out.textContent='Statuses updated from '+(mode==='t'?'the chain.':'the demo ledger.');
+  renderVouchers();};
+batchPreview();
+
+$('history-filter').onchange=render;
+$('history-search').addEventListener('input',render);
+$('history-import').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ const out=$('history-import-out');const parsed=parseRecoveryCsv(await f.text());
+ if(!parsed.kind){out.className='msg err';out.textContent='Recovery import rejected — history unchanged: '+parsed.errors.join('; ');return;}
+ const m=mergeRecovery(loadSent(),parsed.rows);saveSent(m.merged);render();
+ out.className=m.added.length?'msg ok':'msg';
+ out.textContent=`Recovered ${m.added.length} claim(s) from ${parsed.kind} CSV`+
+  (m.duplicates.length?`, ${m.duplicates.length} already on this device (kept as-is)`:'')+
+  (parsed.droppedCodes?`, ${parsed.droppedCodes} claim code(s) in the file were NOT stored`:'')+
+  (parsed.errors.length?`. Rejected: ${parsed.errors.join('; ')}`:'')+
+  (m.conflicts.length?`. Conflicts: ${m.conflicts.join('; ')}`:'')+
+  (m.added.length?'. Press Check status on a recovered row to re-read its amount/asset/deadline from the chain.':'');};
+$('history-export').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([historyCsv(loadSent())],{type:'text/csv'}));
+  a.download='titipklaim-history.csv';a.click();URL.revokeObjectURL(a.href);};
+// Bulk expiry refund: every expired-open claim (batch envelopes included)
+// refunds to the original sender in one press. Ledger decides eligibility
+// (contract: sequence > expiry), chain status is re-read before each
+// send so a re-run after reload/crash can never double-refund, and each
+// row is saved the moment it lands. Activation leftovers are NOT swept
+// here — they need each envelope's code, per row (Reclaim activation).
+$('bulk-refund').onclick=async()=>{
+  const out=$('bulk-refund-out');out.className='msg';
+  if(mode!=='t'){out.className='msg err';out.textContent='Bulk refund is for testnet claims; demo rows refund per row.';return;}
+  if(!wallet){out.className='msg err';out.textContent='Connect a wallet first — refund pays the original sender, anyone can trigger it.';return;}
+  $('bulk-refund').disabled=true;
+  try{
+    const now=await S.latestLedger();
+    // Recovered rows may lack a deadline on this device: backfill chain
+    // truth for those rows first, so bulk refund includes them in the
+    // same press instead of demanding a Check status per row.
+    {const sent=loadSent();let dirty=false;
+     for(const r of sent){if(r.status==='open'&&!Number.isFinite(r.expiryLedger)){
+       try{const ch=await S.getOnChain(r.id,rowContract(r));if(ch){r.status=ch.status;r.expiryLedger=ch.expiryLedger;
+         r.amount=S.stroopsToXlm(ch.amountStroops);r.asset=assetBySac(ch.token)?.code||r.asset||'XLM';dirty=true;}}catch{}}}
+     if(dirty)saveSent(sent);}
+    const plan=planBulkRefund(loadSent(),now);
+    if(!plan.count){out.textContent=`Nothing expired yet at ledger ${now} — ${plan.skipped.notExpired} open claim(s) still inside their deadline`+
+      (plan.skipped.noLedger?`; ${plan.skipped.noLedger} recovered row(s) have no deadline on this device yet — press Check status on each once, then bulk refund can include them.`:'');return;}
+    out.textContent=`Refunding ${plan.count} expired claim(s), ${Object.entries(plan.totalsByAsset).map(([c,v])=>`${v} ${c}`).join(' + ')||'0'} back to the sender…`;
+    const results=[];
+    for(const row of plan.eligible){
+      try{
+        const chain=await S.getOnChain(row.id,rowContract(row));
+        if(!chain||chain.status!=='open'){
+          const sent=loadSent(),r=sent.find(x=>x.id==row.id);
+          if(r&&chain){r.status=chain.status;saveSent(sent);}
+          results.push({id:row.id,amount:row.amount,asset:row.asset,outcome:'already',activationAddress:row.activationAddress});
+          continue;
+        }
+        const res=await S.refundOnChain(wallet,row.id,rowContract(row));
+        const sent=loadSent(),r=sent.find(x=>x.id==row.id);
+        if(r){r.status='refunded';r.refundTx=res.hash;saveSent(sent);}
+        const env=batchEnvelopes.find(e=>e.claimId==row.id);
+        if(env){env.status='refunded';renderVouchers();}
+        results.push({id:row.id,amount:row.amount,asset:row.asset,outcome:'refunded',tx:res.hash,activationAddress:row.activationAddress});
+        out.textContent=`Refunded #${row.id} (${results.filter(x=>x.outcome==='refunded').length}/${plan.count})…`;
+      }catch(e){results.push({id:row.id,amount:row.amount,asset:row.asset,outcome:'failed',error:e.message,activationAddress:row.activationAddress});}
+    }
+    const sum=bulkRefundSummary(results);
+    out.className=sum.done?'msg ok':'msg err';
+    out.innerHTML=`Bulk refund done: ${sum.counts.refunded} refunded (${Object.entries(sum.refundedByAsset).map(([c,v])=>`${v} ${c}`).join(' + ')||'0'} back to sender)`+
+      (sum.counts.already?`, ${sum.counts.already} already settled on-chain`:'')+
+      (sum.counts.failed?`, ${sum.counts.failed} failed — press again to retry only those`:'')+
+      (sum.activationPending?`. ${sum.activationPending} activation leftover(s) still reclaimable per row with each envelope's code.`:'')+
+      results.filter(x=>x.tx).map(x=>` <a href="${S.EXPLORER_TX(x.tx)}" target="_blank" rel="noopener">#${x.id} refund tx</a>`).join('');
+    render();
+  }catch(e){out.className='msg err';out.textContent=friendlyError(e.message);}
+  $('bulk-refund').disabled=false;};
+
+
+// Durable journal store (SISIR14 live drill): Chrome commits
+// localStorage asynchronously — killing the browser seconds after a
+// checkpoint lost the journal entirely in the drill. IndexedDB
+// transaction completion is durable, so checkpoints await this write
+// before the next money step; load picks the newer copy by seq.
+function journalDb(){return new Promise((res,rej)=>{
+ const rq=indexedDB.open('titipklaim',1);
+ rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');
+ rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);});}
+async function idbPutJournal(j){const db=await journalDb();
+ return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');
+  tx.objectStore('kv').put(JSON.stringify(j),CLOSEOUT_JOURNAL_KEY);
+  tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+async function idbGetJournal(){try{const db=await journalDb();
+ const raw=await new Promise((res,rej)=>{const rq=db.transaction('kv')
+  .objectStore('kv').get(CLOSEOUT_JOURNAL_KEY);
+  rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);});
+ return parseCloseoutJournal(raw||'');}catch{return null;}}
+async function loadJournal(){let local=null;
+ try{local=parseCloseoutJournal(safeGet('local',CLOSEOUT_JOURNAL_KEY));}catch{}
+ const picked=pickCloseoutJournal(local,await idbGetJournal());
+ if(picked&&picked!==local)safeSet('local',CLOSEOUT_JOURNAL_KEY,JSON.stringify(picked));
+ return picked;}
+
+// Batch close-out (SISIR12): one press from the manifest CSV refunds
+// every expired-open envelope AND reclaims its activation float.
+// Codes/seeds live only in this handler's memory, never in storage;
+// chain state + sender match gate every row (web/closeout.js).
+async function runCloseoutImport(ev){const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ const out=$('closeout-out');out.className='msg';
+ if(mode!=='t'){out.className='msg err';out.textContent='Batch close-out is for testnet claims.';return;}
+ if(!wallet){out.className='msg err';out.textContent='Connect the sender wallet first — principal and activation floats merge back to it.';return;}
+ try{
+  const parsed=parseManifestCloseout(await f.text());
+  if(!parsed.entries.length){out.className='msg err';
+    out.textContent='Close-out rejected — nothing moved: '+parsed.errors.join('; ');return;}
+  out.textContent=`Reading ${parsed.entries.length} envelope(s) from the chain…`;
+  const now=await S.latestLedger();const chainById=new Map();
+  for(const e of parsed.entries){try{chainById.set(e.id,await S.getOnChain(e.id,rowContract(e)));}catch{chainById.set(e.id,null);}}
+  const plan=planCloseout(parsed.entries,chainById,now,wallet.address);
+  const skipText=plan.skipped.map(x=>`#${x.id} ${x.reason}`).join('; ');
+  if(!plan.actions.length){out.textContent='Nothing to close out at ledger '+now+'.'+(skipText?' Skipped: '+skipText:'')+
+    (parsed.errors.length?' Rejected rows: '+parsed.errors.join('; '):'');return;}
+  const principalText=Object.entries(plan.principalByAsset).map(([c,v])=>`${v} ${c}`).join(' + ')||'0 (already refunded)';
+  const ask=`Close out ${plan.actions.length} envelope(s)? Refund ${principalText} principal to you and reclaim ~${plan.activationXlm} XLM activation float (${plan.activationCount} wallet(s)) to your wallet.`+
+    (skipText?`\nSkipped, untouched: ${skipText}`:'')+`\nCodes from the file are used in memory only and never stored.`;
+  if(!confirm(ask)){out.textContent='Close-out cancelled — nothing moved.';return;}
+  let journal=mergeCloseoutJournals(await loadJournal(),closeoutJournalStart(plan.actions,wallet.address,new Date().toISOString())); // pre-death hashes survive resume
+  const saveJournal=()=>{safeSet('local',CLOSEOUT_JOURNAL_KEY,JSON.stringify(journal));
+   return idbPutJournal(journal).catch(()=>{});}; // durable IDB commit awaited at checkpoints
+  await saveJournal(); // interruption journal: public facts only, never codes
+  // SISIR33: every row fired at once through the contention-safe
+  // settle queue - same-source (sender) rows serialise so sequence
+  // numbers cannot collide, a duplicate row dedupes to one settle,
+  // and a bad-seq (another tx moved the sequence) retries with a
+  // fresh chain re-read inside the row, never a blind resend.
+  const settleQueue=createSettleQueue({maxParallel:8});
+  let processed=0;
+  const results=await Promise.all(plan.actions.map(a=>settleQueue.submit({
+    key:'closeout-'+a.entry.id, source:wallet.address, run:async()=>{
+    const e=a.entry;const res={id:e.id,asset:e.asset,refund:null,reclaim:null};
+    try{
+      const chain=await S.getOnChain(e.id,rowContract(e)); // re-read: never double-refund
+      const freshNow=await S.latestLedger(); // race guard: expiry vs fresh ledger, not pre-confirm snapshot
+      if(chain&&chain.status==='open'&&freshNow>chain.expiryLedger){
+        // write-ahead (SISIR14): journal says "refunding" BEFORE the
+        // tx, then "refunded"+hash the moment it lands — dying before
+        // the float reclaim no longer loses the refund from the record
+        journal=closeoutJournalCheckpoint(journal,e.id,'refunding',
+          {amount:S.stroopsToXlm(chain.amountStroops)});await saveJournal();
+        const r=await S.refundOnChain(wallet,e.id,rowContract(e));
+        res.refund='refunded';res.amount=S.stroopsToXlm(chain.amountStroops);res.refundTx=r.hash;
+        journal=closeoutJournalCheckpoint(journal,e.id,'refunded',
+          {amount:res.amount,refundTx:r.hash});await saveJournal();
+        const sent=loadSent(),row=sent.find(x=>x.id==e.id);
+        if(row){row.status='refunded';row.refundTx=r.hash;saveSent(sent);}
+      }else if(chain&&chain.status==='refunded'){res.refund='already';
+        res.amount=S.stroopsToXlm(chain.amountStroops);
+        // Ambiguous kill (SISIR15): refund landed before the browser
+        // died, hash never journaled — recover it from the contract
+        // refund event so the receipt is complete. Best-effort: a
+        // failed lookup never blocks the float reclaim.
+        const jrow=journal.rows.find(x=>x.id===e.id);
+        if(!jrow?.refundTx){try{res.refundTx=await S.findRefundTx(e.id,chain.amountStroops,rowContract(e));}catch{}}
+        journal=closeoutJournalCheckpoint(journal,e.id,'refunded',
+          {amount:res.amount,refundTx:res.refundTx||undefined});await saveJournal();}
+      else throw new Error('chain status changed ('+(chain?chain.status:'missing')+') — row skipped, nothing reclaimed');
+      const {activationSeedHex}=unpackPayload(await decryptPayload(e.blob,e.code));
+      if(!activationSeedHex)throw new Error('manifest link carries no activation wallet');
+      const activation=await S.localWalletFromSeed(activationSeedHex);
+      if(e.activationAddress&&activation.address!==e.activationAddress)
+        throw new Error('decrypted activation wallet does not match the manifest row; nothing reclaimed for this row');
+      const prev=await S.activationRescuePreview(activation.address,assetByCode(e.asset));
+      if(prev.status==='gone'){
+        // Ambiguous kill (SISIR15): the sweep may have landed before
+        // the browser died, unjournaled. If Horizon shows the merge
+        // INTO the sender, the float did come back — record hash +
+        // amount instead of a blank "gone". Merge elsewhere = gone.
+        let merged=null;
+        try{merged=await S.findReclaimMerge(activation.address,wallet.address);}catch{}
+        if(merged){res.reclaim='reclaimed';res.reclaimTx=merged.hash;
+          if(merged.netRecoveredXlm)res.netRecoveredXlm=merged.netRecoveredXlm;}
+        else res.reclaim='gone';}
+      else{
+        if(prev.status==='blocked')throw new Error(prev.reason);
+        journal=closeoutJournalCheckpoint(journal,e.id,'reclaiming');await saveJournal();
+        const swept=await S.rescueActivation(activation,wallet,assetByCode(e.asset));
+        res.reclaim='reclaimed';res.netRecoveredXlm=swept.netRecoveredXlm;res.reclaimTx=swept.hash;
+      }
+    }catch(err){if(/tx_bad_seq|bad_seq/i.test(err.message))throw err;res.error=err.message;}
+    journal=closeoutJournalApply(journal,res);await saveJournal();
+    out.textContent=`Closing out… ${++processed}/${plan.actions.length} envelope(s) processed.`;
+    return res;
+  }})));
+  const sum=closeoutSummary(results);
+  out.className=sum.done?'msg ok':'msg err';
+  out.innerHTML=`Batch close-out done: ${sum.counts.refunded} refunded (${Object.entries(sum.principalByAsset).map(([c,v])=>`${v} ${c}`).join(' + ')||'0'} principal back), `+
+    `${sum.counts.reclaimed} activation float(s) reclaimed (~${sum.recoveredXlm} XLM net)`+
+    (sum.counts.gone?`, ${sum.counts.gone} already gone`:'')+
+    (sum.counts.failed?`, ${sum.counts.failed} failed (${results.filter(x=>x.error).map(x=>'#'+x.id+': '+esc(x.error)).join('; ')}) — re-run the same manifest to retry only those`:'')+
+    (skipText?`. Skipped untouched: ${esc(skipText)}`:'')+
+    results.flatMap(x=>[x.refundTx?` <a href="${S.EXPLORER_TX(x.refundTx)}" target="_blank" rel="noopener">#${x.id} refund tx</a>`:'',
+      x.reclaimTx?` <a href="${S.EXPLORER_TX(x.reclaimTx)}" target="_blank" rel="noopener">#${x.id} reclaim tx</a>`:'']).join('');
+  render();renderCloseoutJournal();
+ }catch(e){out.className='msg err';out.textContent=friendlyError(e.message);}}
+// Cross-tab lock (SISIR15): the same manifest close-out started in two
+// tabs races journal writes (stage can regress, receipt corrupted)
+// and double-sends. Web Locks ifAvailable: second tab is told plainly
+// and nothing moves. Browsers without Web Locks run unlocked (chain
+// state still prevents double-refund; journal race remains possible).
+$('closeout-import').onchange=async ev=>{
+ if(navigator.locks?.request){
+  await navigator.locks.request('titipklaim-closeout',{ifAvailable:true},async lock=>{
+   if(!lock){const out=$('closeout-out');out.className='msg err';
+    out.textContent='Close-out is already running in another tab of this browser — nothing was started here. Let that tab finish, then re-import if anything remains.';
+    ev.target.value='';return;}
+   await runCloseoutImport(ev);});
+ }else await runCloseoutImport(ev);};
+// Close-out interruption journal (SISIR13): if a previous run died
+// mid-batch, say so on load and offer the audit receipt. The journal
+// holds public facts only (ids/stages/tx hashes) — resuming still
+// needs the manifest file, whose codes are never stored.
+function renderCloseoutJournal(){
+  loadJournal().then(journal=>renderJournal(journal)).catch(()=>{});}
+function renderJournal(journal){
+  const resumeEl=$('closeout-resume'),receiptBtn=$('closeout-receipt');
+  if(!journal){resumeEl.textContent='';receiptBtn.hidden=true;return;}
+  const r=closeoutJournalResume(journal,wallet?wallet.address:null);
+  receiptBtn.hidden=false;
+  resumeEl.className=r.complete?'msg ok':'msg err';
+  resumeEl.textContent=r.complete
+    ?`Last batch close-out complete: ${r.doneCount}/${r.total} envelope(s) closed. Receipt CSV below has every tx hash (no codes) for your records.`
+    :`Interrupted batch close-out: ${r.doneCount}/${r.total} envelope(s) done, ${r.pendingIds.length} pending (${r.pendingIds.map(id=>'#'+id).join(', ')})${r.refundedPendingIds.length?` — ${r.refundedPendingIds.length} already refunded, only the activation float is left`:''}${r.inFlightIds?.length?` — ${r.inFlightIds.map(id=>'#'+id).join(', ')} was mid-transaction when it stopped; chain state decides on re-import`:''}. Connect the sender wallet${journal.sender?' ('+journal.sender.slice(0,6)+'…'+journal.sender.slice(-4)+')':''} (Freighter, or Restore wallet from your backed-up secret above) and re-import the same manifest to resume — settled rows skip, nothing double-refunds. Codes were never stored, so the manifest file is required.`;
+}
+$('closeout-receipt').onclick=async()=>{
+  const journal=await loadJournal();
+  if(!journal)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([closeoutReceiptCsv(journal)],{type:'text/csv'}));
+  a.download='titipklaim-closeout-receipt.csv';a.click();URL.revokeObjectURL(a.href);};
+renderCloseoutJournal();
+// Judge refund demo: when the watched demo envelope passes its deadline
+// unclaimed, flip it to refunded with no button press — the escrow rule
+// the judge is watching. If they claimed it in time, say so instead.
+function tickRefundWatch(){
+  if(!refundWatch)return;
+  const cs=loadClaims(),c=cs[refundWatch.id];
+  if(!c){refundWatch=null;return;}
+  if(c.status==='claimed'){
+    $('refund-watch-title').textContent='✓ Claimed in time — no refund needed.';
+    $('refund-count').textContent='claimed';
+    $('refund-watch-note').innerHTML='The recipient beat the deadline, so the escrow paid them. '+
+      'Create another 20-second envelope and let it lapse to watch the refund instead.';
+    refundWatch=null;return;}
+  const left=c.expiryLedger-ledgerNow();
+  if(left>0){$('refund-count').textContent=left+'s';return;}
+  if(c.status==='open'){c.status='refunded';saveClaims(cs);render();}
+  $('refund-watch-title').textContent='↩ Auto-refunded — money back with the sender.';
+  $('refund-count').textContent=refundWatch.amount+' XLM ↩';
+  $('refund-watch-note').innerHTML='Nobody claimed, nobody pressed anything: at the deadline the '+
+    'escrow returned '+esc(refundWatch.amount)+' XLM to the sender. Open the recipient view now — '+
+    'the link is dead. On testnet anyone may trigger this refund tx after the deadline and the '+
+    'escrow can only ever pay the original sender: <a href="proof.html">see real refund txs</a>.';
+  refundWatch=null;}
+setInterval(()=>{tickRefundWatch();
+  document.querySelectorAll('[data-countdown]').forEach(el=>{
+  const left=Math.floor((Number(el.dataset.countdown)-Date.now())/1000);
+  el.className='countdown '+urgency(left);
+  el.textContent=left>0?`⏳ ${formatCountdown(left)} left`:'⏳ expired — refund open';});},1000);
+setMode('t');syncAsset();batchPreview();window.__tkReady=1;
+</script></body></html>
