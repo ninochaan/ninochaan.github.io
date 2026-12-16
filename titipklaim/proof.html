@@ -1,0 +1,662 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="TitipKlaim judge proof card: deployed testnet contract and every E2E transaction, verifiable in 3 minutes.">
+<meta name="theme-color" content="#0b3d2e">
+<title>Proof card — TitipKlaim</title>
+<link rel="stylesheet" href="app.css"><link rel="modulepreload" href="recount.js"><script src="boot.js"></script></head><body><main>
+<header class="brand"><div class="mark">T</div><h1>Judge proof card</h1></header>
+<p class="lede">All on Stellar <b>testnet</b> (no real funds).
+Click any hash below — or recount every race from chain in one tap.
+Don't take our word for it.</p>
+
+<section class="card"><h2>One tap: recount everything from chain</h2>
+<p class="small">Fetches <b>560 unique race txs</b> from Horizon testnet (no
+server of ours) and re-derives all four race sets: 60 exit races, 61
+fee-isolation, 40 firing-order, and the pooled <b>180 equal-bid</b> races
+with the reveal-skew verdict computed from chain wins. The skew claim is
+retired — see the pooled card. Any mismatch is named by hash.</p>
+<button id="all-go" type="button">Recount all races from chain (one tap)</button>
+<p class="small" id="all-result" hidden></p></section>
+
+<section class="card"><h2>The 3 demos → live evidence</h2>
+<ol class="steps">
+<li class="done"><b>60-second claim</b> → <a href="#proof-claim">lock → commit → reveal</a>, +5 XLM, double-claim rejected · <a href="https://stellar.expert/explorer/testnet/tx/a0616df75a41a68544dbcb068a20360c61ac21f11706901f7ce938dcb59592ba" target="_blank" rel="noopener">reveal tx ↗</a></li>
+<li class="done"><b>Auto-refund</b> → expiry refund, permissionless, pays only sender · <a href="https://stellar.expert/explorer/testnet/tx/e4371bd8e7379adc9120ccd17fa4318b288efc9cc4a0a89025befac07b16d362" target="_blank" rel="noopener">refund tx ↗</a></li>
+<li class="done"><b>Stablecoin, no wallet</b> → <a href="#proof-walletless">claims #16/#17</a>, 25 USDX + ~2.59 XLM, zero friendbot · <a href="https://stellar.expert/explorer/testnet/tx/722210dee22884cb101d728d86ed14464f1eb00e79e804926fe9a2167470b6aa" target="_blank" rel="noopener">reveal tx ↗</a></li>
+</ol>
+<p class="small">Demos are offline simulations; everything linked is a real
+testnet transaction. That distinction is the point of this page.</p></section>
+
+<section class="card"><h2>Contracts</h2>
+<p><b>v3 (current, sender-cancel)</b> <a href="https://stellar.expert/explorer/testnet/contract/CBI7TP7FHFL4T6SLJF5QWOAWNFRXVEA2XO535NKXMTVQMM4SHWFOZTW4" target="_blank" rel="noopener"><code>CBI7TP7FHFL4T6SLJF5QWOAWNFRXVEA2XO535NKXMTVQMM4SHWFOZTW4</code></a></p>
+<p class="small">No admin, no upgrade key, no pause. Legacy v2
+<a href="https://stellar.expert/explorer/testnet/contract/CB3I7YSMQEBJ5R4ZHJ2FHMUBGM4ZR3UIDHK2HHRTKMPF6Y3447LTRGGU" target="_blank" rel="noopener"><code>CB3I7YSMQEBJ5R4ZHJ2FHMUBGM4ZR3UIDHK2HHRTKMPF6Y3447LTRGGU</code></a>
+still serves pre-cancel links/rows/manifests (deploy tx
+<a href="https://stellar.expert/explorer/testnet/tx/74bc69f8efeca5e024dd3a2bbf36d4f81cb19b82da78504ce210a9957f9036f0" target="_blank" rel="noopener">74bc69f8…</a>).
+New envelopes use v3 <code>#v.</code> links; old <code>#t.</code> links keep working on v2.</p></section>
+
+<section class="card"><h2>Sender cancel — wrong amount/person, money back in seconds</h2>
+<p class="small">Locked 7 XLM on v3, a stranger garbage-committed and the
+recipient committed — then the sender cancelled: <b>7 XLM principal back
+immediately</b> (not after up-to-30-day expiry), status Cancelled, reveal
+after cancel and double-cancel revert. Twin envelope: non-sender cancel
+reverts, recipient claims 5 XLM, cancel after claim reverts. Cancel vs
+claim is atomic — exactly one principal transfer can land.</p>
+<ol class="steps">
+<li class="done">Create 7 XLM (v3 claim #0) — <a href="https://stellar.expert/explorer/testnet/tx/41e7dc2e4d5e37c84f79e088994ed7eabdb16be11fc1307d04f8e0ddaaed54cf" target="_blank" rel="noopener">41e7dc2e…</a></li>
+<li class="done">Sender cancel, 7 XLM back — <a href="https://stellar.expert/explorer/testnet/tx/d78bfc4146b05fb745e16b42dee20badef2070723661d23665b84b34ca0c0756" target="_blank" rel="noopener">d78bfc41…</a></li>
+<li class="done">Twin create 5 XLM (v3 claim #2) — <a href="https://stellar.expert/explorer/testnet/tx/1a2bf22326d080f397004cfd00ee94467d88e185b294b445b135c2f414969fca" target="_blank" rel="noopener">1a2bf223…</a></li>
+<li class="done">Recipient reveal +5 XLM (cancel after claim reverts) — <a href="https://stellar.expert/explorer/testnet/tx/4e743b609a3b9deb98b57d533d6aeac2282372a519d5e4c561e58bcf1ea6c7cd" target="_blank" rel="noopener">4e743b60…</a></li>
+</ol></section>
+
+<section class="card"><h2>Tab-death kill matrix — 20/20</h2>
+<p class="small">Recipient phone dies mid-claim: 5 stages (wallet → activated →
+commit-submitted → committed → reveal-submitted) × 4 reopen conditions
+(open, commit-window passed, already claimed, refunded). Each kill runs the
+production journal path — encrypt, store, drop all in-memory state, reopen,
+decide; chain status is the only simulated input. Result:
+<b>wallet continuity 15/15 · 0 double-activation · 0 blind reveals ·
+0 plaintext</b> in storage. Reveal-only happens exactly once in the matrix
+(committed + inside window); an unknown commit landing always re-commits the
+same wallet instead of exposing the secret. Two cells are also proven live
+on testnet on the exact sponsored recipient shape — recipient created
+sponsored with 0.15 XLM, never friendbot, num_sponsored=2 throughout:
+kill at committed → resume reveal-only → reveal pays 6 XLM
+(<a href="https://stellar.expert/explorer/testnet/tx/513df1a386f0cfc622015d3219fe4386d17861ca3921d438773e93f27ae9cbb0" target="_blank" rel="noopener">sponsor 513df1a3…</a> →
+<a href="https://stellar.expert/explorer/testnet/tx/b98d194e5b6f93d531c62065e19bd707d830265abe8d049d282ecf12d3652a54" target="_blank" rel="noopener">commit b98d194e…</a> →
+<a href="https://stellar.expert/explorer/testnet/tx/14894f3d35b250b0f307a51db7235c290f4e3abb3d32e38ae89d0e21cf3223df" target="_blank" rel="noopener">reveal 14894f3d…</a>,
+0.14 → 6.14 XLM); kill at activated → resume same wallet, one activation
+only → commit → reveal pays 2 XLM
+(<a href="https://stellar.expert/explorer/testnet/tx/9520cdfcd3d00610a61b1b175d3233d473ddb8b4304c7a651e46a4ad405a8f2a" target="_blank" rel="noopener">sponsor 9520cdfc…</a> →
+<a href="https://stellar.expert/explorer/testnet/tx/fe088f1d3217d69c249a2b85cfd3cb9026f98e6cc782a0b1c9462d5ddb0c2dc5" target="_blank" rel="noopener">reveal fe088f1d…</a>).</p></section>
+
+
+<section class="card"><h2>Exit race, live on sponsored recipients — 11/11</h2>
+<p class="small">Three exits, exactly one principal transfer each, recipient
+created sponsored with 0.15 XLM, never friendbot. Reveal wins → cancel
+reverts (claim #9, recipient 0.14 → 3.14 XLM,
+<a href="https://stellar.expert/explorer/testnet/tx/c2c0749e824f8c282c6cc073d68a4d9d7b2413bc63035dcb96638277b3a2afd7" target="_blank" rel="noopener">reveal c2c0749e…</a>). Cancel wins after commit → reveal reverts,
+sender +3 XLM, recipient still ~0.14 (claim #10,
+<a href="https://stellar.expert/explorer/testnet/tx/7970e3063af5555cc897dc5a32c9c27b96321b99bb1420e52607ee1886ff14e1" target="_blank" rel="noopener">cancel 7970e306…</a>). Expiry wins → reveal past expiry reverts,
+permissionless refund pays sender only +3 XLM, recipient still ~0.14
+(claim #12, expiry ledger 6263841,
+<a href="https://stellar.expert/explorer/testnet/tx/0d7af33ec58b05b3a2794e29e0362b98a969641b2a9ebfd45acaa95c315a194d" target="_blank" rel="noopener">refund 0d7af33e…</a>). The production race gate named each loser
+before it was attempted: already-claimed / already-cancelled /
+expired-refund-to-sender.</p></section>
+
+<section class="card"><h2>Same-ledger exit race — 60 trials, loser lands FAILED</h2>
+<p class="small">All three exit pairs submitted <b>simultaneously</b> (both txs
+pre-signed, fired together after a ledger tick), 20 trials per pair, 2 XLM
+principal, recipient sponsored 0.15 XLM never friendbot, reveal fee-bumped by
+the sender so the recipient balance moves by exactly +2.0000000 or 0.
+<b>60/60 exactly one principal; 57/60 both txs in the same ledger</b> (3 landed
+in adjacent ledgers), loser always a landed <b>FAILED</b> tx, never a simulation.
+Reveal↔cancel: reveal won 14, cancel won 6 (e.g. claim #19, ledger 6264259,
+<a href="https://stellar.expert/explorer/testnet/tx/ff3fd8e378190b27147bdae1361dff4eb828dedff7df3e37743d382d7c07f356" target="_blank" rel="noopener">reveal ff3fd8e3… SUCCESS</a> /
+<a href="https://stellar.expert/explorer/testnet/tx/7661558e058a1ec9650d3d4e2b5968b748d88ffb244efe70b767c85c0b543338" target="_blank" rel="noopener">cancel 7661558e… FAILED</a>).
+Reveal↔refund at the expiry boundary: reveal 11, refund 9 (claim #18, ledger
+6264267, <a href="https://stellar.expert/explorer/testnet/tx/c148da88c72552de603b4c605d094e805e5b3a40cb5252c9b1f3dea292aafaba" target="_blank" rel="noopener">reveal c148da88… FAILED</a> /
+<a href="https://stellar.expert/explorer/testnet/tx/5c6ee86507350071ea2bffec0b4f21cfcf66f5b61dfeb576099afa8e8889c3f4" target="_blank" rel="noopener">refund 5c6ee865… SUCCESS</a>).
+Cancel↔refund at the boundary: cancel 8, refund 12 (claim #25, ledger 6264277,
+<a href="https://stellar.expert/explorer/testnet/tx/e94dd73d5fb6cecf45c09d0d442d3c5e23a878955133659648af4e980b12e1b5" target="_blank" rel="noopener">cancel e94dd73d… FAILED</a> /
+<a href="https://stellar.expert/explorer/testnet/tx/df0774bf1f71f1a358ebfa19ecb734536812901e65073c9e62ffe446f4843898" target="_blank" rel="noopener">refund df0774bf… SUCCESS</a>).
+No double-pay, no stranded escrow in any trial.</p></section>
+
+<section class="card"><h2>Don't trust this page — recount the 60 races from chain</h2>
+<p class="small">One tap fetches all <b>120 race txs</b> from Horizon testnet
+and re-derives everything above: exactly one winner per pair, loser landed
+FAILED, same-ledger count, winner counts per pair — plus the fee-bid
+difference behind reveal↔cancel 14/6 (reveal is fee-bumped by the sender; median
+<code>max_fee</code> reveal vs cancel, from chain). Any mismatch is named by
+hash. No server of ours is involved.</p>
+<button id="recount-go" type="button">Recount 60 races from chain</button>
+<p class="small" id="recount-result" hidden></p></section>
+<script type="module" src="recount.js"></script>
+
+<section class="card"><h2>Fee isolation — a 5x fee bid does not buy the exit race</h2>
+<p class="small">SISIR27 showed reveal winning 14/6 while carrying ~15x the
+<code>max_fee</code> — correlation, not causality. So we isolated it:
+<b>61 simultaneous reveal↔cancel races at 3 XLM</b>, both txs fee-bumped by
+the sender with outer <code>max_fee = resource fee + inclusion bid</code>,
+only the bid manipulated. Equal bid (300k stroops each): reveal won
+<b>14/7</b>. Reveal bid 5x (1.5M vs 300k): reveal won <b>9/11</b>. Cancel
+bid 5x: reveal still won <b>14/6</b>. The high-bid side won only 15/40 —
+on uncongested testnet a bigger bid does not buy ordering. (An earlier
+version of this card called the reveal lead a "skew"; the pooled 180
+equal-bid races below retired that claim — it was noise.)
+What does not move: <b>61/61 exactly one 3 XLM principal</b>, recipient
++3.0000000 or 0, loser landed FAILED, 48/61 same ledger.</p>
+<button id="fee-go" type="button">Recount 61 fee-isolation races from chain</button>
+<p class="small" id="fee-result" hidden></p></section>
+
+<section class="card"><h2>Firing-order isolation — the reveal skew did not replicate</h2>
+<p class="small">Every race above fired reveal first, so arrival order was the
+next suspect. We isolated it: <b>40 simultaneous reveal↔cancel races at
+3 XLM</b>, equal bid (300k stroops each), both fee-bumped by the sender,
+only the send order manipulated. Reveal fired first: reveal won
+<b>9/11</b>. Cancel fired first: reveal won <b>8/12</b>. First-fired side
+won 21/40 (52.5%, 95% CI 37.5–67.1) — no firing-order effect. And the
+reveal lead itself <b>did not replicate</b> (then pooled 31/61, a coin
+flip) — the pre-registered pooled-180 test below settles it. What
+survives every manipulation is the invariant: <b>40/40 exactly one
+3 XLM principal</b>, loser landed FAILED, 33/40 same ledger. Whoever
+wins, nobody is paid twice and nothing strands.</p>
+<button id="order-go" type="button">Recount 40 firing-order races from chain</button>
+<p class="small" id="order-result" hidden></p></section>
+
+
+<section class="card"><h2>Pooled 180 equal-bid races — skew claim retired</h2>
+<p class="small">Pre-registered before the final 119 races ran: equal bid
+(300k stroops both sides), 3 XLM principal, both txs fee-bumped by the
+sender, firing order stratified-randomised (seed 20261230). Pooled with
+the 61 earlier equal-bid races: reveal won <b>84/180
+(46.7%, 95% CI 39.5–53.9, exact binomial p=0.412)</b> — no detectable reveal skew; any true skew is bounded by that interval (the earlier 14/7 and 14/6 leads were noise).
+Final 119: reveal 53/119, first-fired side won 62/119 (52.1%).
+Invariant: <b>180/180 exactly one 3 XLM principal</b>, loser landed
+FAILED, 149/180 same ledger (max gap 8, reported). Honest
+limit: testnet is uncongested and we cannot manufacture surge pricing,
+so ordering under congestion stays untested. The product claim is the
+invariant, not the winner: whoever wins the exit race, nobody is paid
+twice and nothing strands.</p>
+<button id="pooled-go" type="button">Recount pooled 180 from chain</button>
+<p class="small" id="pooled-result" hidden></p></section>
+
+<section class="card"><h2>Sponsor-reserve exhaustion — 100 envelopes live on testnet</h2>
+<p class="small">Every open envelope locks <b>1 XLM of sponsor reserve</b> in the
+sender's own minimum balance (the sender sponsors each activation wallet)
+until it settles and merges away. Our batch quote used to ignore that lock:
+an organizer holding exactly the quoted total would fail partway through
+with op_low_reserve. The planner now quotes spend + sponsor lock + sender
+reserve, and <b>sponsor capacity</b> names the wall before the first tx:
+100 concurrent 3 XLM envelopes need a <b>541 XLM</b> balance (440 spend +
+100 lock + 1 reserve); envelope 101 is refused upfront, shortfall 5.4 XLM.
+<b>Live drill (sisir32):</b> sender
+<code>GBNCW2A4…Z5EO4VCB</code> drained to exactly <b>541.0000000 XLM</b>,
+issued <b>100 concurrent envelopes</b> (claims #310–409, activation
+sponsored-create + escrow create each). Peak on Horizon:
+num_sponsoring=<b>200</b>, sender minimum <b>101 XLM</b>, balance
+109.2721089 XLM — never below minimum, zero op_low_reserve. Settled
+60 claimed (recipient sponsored 0.15, commit/reveal/sweep; recipients
+end 4.2901306–4.2901351 XLM), 30 sender-cancel + activation merge,
+10 stranded rescued (recipient keeps 1.0499 XLM). End:
+num_sponsoring=<b>0</b>, sender 270.7270954 XLM, <b>conservation exact
+to the stroop</b>: 541 = sender + 70 recipient balances + fees of 437
+successful txs + one 300-stroop FAILED rescue attempt (paying exactly
+to the sponsoring minimum fails once the tx fee lands — the product
+rescue plan's fee margin already covers this; the drill's round-number
+top-up did not). Full tx list: validation/sisir32-live-results.json.
+Adversarial shuffle-replay of the pooled-180 recount:
+<b>100/100 shuffles identical verdict</b>; tamper detected 25/25 each.</p>
+<p class="small"><b>Contention replay (sisir33):</b> the same 100-envelope
+drill re-run from exactly 541.0000000 XLM (sender
+<code>GDTL7R7P…BCUPU6</code>, claims #410–509) with kinds assigned by a
+pre-registered shuffle (seed 20261233) and settle order shuffled — all
+100 envelope pipelines fired at once, <b>each fired twice</b>, through the
+product's contention-safe settle queue (same-source txs serialise so
+sequence numbers cannot collide, distinct sources parallel, duplicate
+submits dedupe to one settle, bad-seq retries with a fresh chain
+re-read). Result: <b>200 envelope submits, 100 duplicates absorbed,
+340 txs completed, 0 failures, 0 bad-seq retries</b>; peak
+num_sponsoring=<b>200</b> (balance 109.3351915 ≥ minimum 101), settled
+60 claimed / 30 cancelled / 10 stranded-rescued in shuffled interleave,
+end num_sponsoring=<b>0</b>, sender 270.7901852 XLM, conservation exact
+to the stroop over 446 txs. Batch close-out in the app fires through
+the same queue. Honest limit: testnet is uncongested — this proves
+our own contention handling, not surge ordering under network load.
+Full tx list: validation/sisir33-live-results.json.</p>
+<p class="small"><b>Surge stress (sisir34, simulated congestion):</b>
+testnet cannot be congested on demand, so delayed inclusion (0-8
+ledgers), competing same-source txs stealing the sequence
+(tx_bad_seq), fee pressure (tx_insufficient_fee until the bid doubles
+past a surge threshold) and a <b>process kill mid-settlement</b> were
+injected at the client layer around the product settle queue — 3
+pre-registered seeds (20261234-36) x 100 envelopes (60/30/10 shuffled),
+every envelope fired twice, killed at 50 settled, restarted from the
+queue's journal snapshot (settled keys dedupe without re-running —
+no double payout; pending resume), all 100 re-fired twice. Result:
+<b>300/300 envelopes settled exactly once, 113 bad-seq
+retries, 531 fee-pressure retries, 300 restored-duplicate
+submits absorbed, 0 phase-2 failures, escrow drained to 0, conservation
+exact to the stroop</b> in the simulated ledger; p95 settle latency
+1209-1411 ms at scaled delays. The queue now also retries
+fee pressure bounded (bid rises per attempt) and exports the
+settled/pending journal the restore used. Honest limit: simulated
+congestion proves the queue's surge paths execute, not real network
+surge ordering. Full record: validation/sisir34-surge-results.json.</p>
+<p class="small"><b>Journal integrity (sisir35):</b> the restore journal
+is now versioned + checksummed (FNV-1a over the canonical
+settled/pending form — tamper-evidence against corruption or casual
+edits, not a signature). A restore whose checksum mismatches is
+<b>refused by name and nothing runs</b> — a corrupted journal that
+dropped a settled key can no longer resurrect that envelope for a
+second payout. Adversarial sweep: <b>200/200 single-key tampers
+detected</b> (50 drop-settled, 50 drop-pending, 25 inject-pending,
+25 flip-source, 25 duplicate, 25 rename), 7/7 malformed shapes
+refused, clean restore re-ran 0 settled and resumed 50/50 pending;
+legacy pre-sisir35 journals still restore but are flagged.
+Record: validation/sisir35-journal-results.json.</p>
+<p class="small"><b>Mixed-sequence fuzz (sisir36):</b> claim/cancel/refund
+settles interleaved with duplicate submits, transient RPC failures,
+bad-seq/fee injections, crash + journal restore, and tampered-journal
+attempts — 5 seeded runs x 120 envelopes through the product queue on a
+simulated ledger (labelled simulated): <b>600/600 settle exactly once,
+conservation exact to the stroop, 0 settled re-ran</b>, 159 duplicates
+absorbed, 69/69 transient failures retried in-session (a failed key used
+to poison its envelope for the whole session — fixed in the queue:
+dedupe covers in-flight + settled only), 44 crashes restored, 44/44
+tampered journals refused. Deterministic judge replay, one command:
+<code>node validation/sisir36-mixed-fuzz.mjs</code> prints the one-screen
+verdict. Record: validation/sisir36-mixed-fuzz-results.json.</p>
+<p class="small"><b>Mixed-fault replay on the real contract (sisir37):</b>
+the same mixed claim/cancel/refund sequence now runs against the shipped
+Soroban contract + SAC token on the local Soroban host (not a simulated
+JS ledger, not live network): 5 seeds x 120 envelopes, attacker commits,
+wrong-secret reveals, non-sender cancels, early refunds, duplicate
+terminal attempts and post-expiry reveal/cancel — <b>600/600 exactly one
+terminal, 3,622/3,622 injected faults refused by the contract, escrow
+drained to 0</b>, and every sender/recipient/attacker balance matches an
+independent oracle ledger that never reads contract state to build its
+expectation. Judge replay, one command:
+<code>cargo test --test sisir37_mixed_fault -- --nocapture</code>
+(~1 min). Record: validation/sisir37-mixed-fault-results.json.</p>
+<p class="small"><b>Sequence-conflict + ambiguous-timeout guard (sisir38):</b>
+the sponsored fresh-wallet submits no longer fire once and throw.
+A sequence conflict (another tab/tx consumed the sequence first)
+rebuilds bounded — that tx provably never landed. A lost response
+(timeout/5xx/socket drop after the network may have applied it)
+never blind-resubmits: the hash is computed before sending and the
+client reconciles by hash, rebuilding only when chain reads prove
+the tx did not land (sequence consumed by a competing tx after a
+grace window, or timebounds expired untouched). Replay drives the
+real client code + vendored SDK signing against a local mock
+Horizon (sequence/sponsor/fee/signature semantics; labelled mock —
+not stellar-core, not an RPC server, not live network):
+<b>47/47 checks, 7 scenarios</b> — clean, seq-conflict both steps,
+drop-after-apply both steps reconciled with exactly one POST per
+step, http500-after-apply, drop-no-apply past expiry, sequence
+consumed by a competing tx, deterministic op_already_exists
+surfaced once with no rebuild loop; recipient created exactly once
+and conservation exact in every scenario. The replay also caught a
+real bug before it shipped: SDK 17 hash() returns a Uint8Array, so
+toString("hex") comma-joined the hash and reconciliation would
+have missed — fixed in both classic and Soroban submit paths.
+Judge replay, one command:
+<code>node validation/sisir38-submit-guard.mjs</code> (~2s).
+Record: validation/sisir38-submit-guard-results.json.</p>
+<p class="small"><b>Exhaustion + recovery guard (sisir39):</b>
+the rebuild budget is now proven at its edges, not just its happy
+path. Persistent sequence contention and persistent ambiguous
+drops each exhaust exactly one shared budget (4 POSTs = 1 + 3
+rebuilds, alternating fault types cannot reset it) with a typed
+retry-safe error and zero creates — then the same step recovers
+exactly once when contention clears. Surge pricing
+(tx_insufficient_fee) rebuilds on an escalating fee ladder
+(300 → 600 → 1,200 stroops in replay). The replay also caught a
+real bug: when Horizon's hash index lags past the grace window, a
+consumed sequence plus a hash miss used to rebuild into our own
+landed tx; now a rebuild requires the competing tx positively
+identified in the source account's transaction list, otherwise the
+submit fails unknown with the hash named and nothing resubmitted —
+and the step retry then recovers idempotently (already-funded /
+already-activated, zero extra POSTs) instead of dying on
+op_already_exists. An account at the int64 sequence maximum is
+refused before any POST. Same local mock Horizon surface as
+sisir38 (labelled mock — not stellar-core, not an RPC server, not
+live network): <b>44/44 checks, 7 scenarios</b>, conservation exact
+in every scenario. Judge replay, one command:
+<code>node validation/sisir39-exhaustion.mjs</code> (~2s).
+Record: validation/sisir39-exhaustion-results.json.</p>
+<p class="small"><b>One-command prove + label gate (sisir40):</b>
+<code>make prove</code> (or <code>npm run prove</code>) re-executes
+the evidence instead of trusting stale result files — label gate,
+sisir38 replay regenerated (<b>47/47</b>), sisir39 replay
+regenerated (<b>44/44</b>), full JS suite, then judge-verify
+reading the fresh records — and emits one CI artifact
+(validation/prove-artifact.json + prove-summary.md) with per-step
+counts, timings and sha256 of every judge-facing surface; a
+hand-edited result record shows as drift and is overwritten by
+the re-run. The label gate machine-checks that simulated/mock
+evidence can never read as live: every simulated/mock block on
+the README, this page and the sender/claim pages must carry its
+qualifier in the same block, un-negated live/mainnet/production
+claims fail, the sisir34/36/37/38/39 sections must keep their
+labels, and each cited result record must declare its surface.
+Offline and local; the mock replays stay labelled mock — not
+stellar-core, not an RPC server, not live network.</p>
+<p class="small"><b>Clean-room prove (sisir41):</b>
+<code>make prove-cleanroom</code> copies the build to a fresh temp
+room with <b>no prove artifact and no sisir38/39 replay records</b>,
+scrubs proxy env and HOME, re-runs <code>make prove</code> there, and
+compares step counts plus sha256 of every judge-facing surface
+against the source — a stale or hand-edited record cannot carry the
+result because it starts absent and must be regenerated. Historical
+validation records are hash-pinned inputs. Artifact:
+validation/cleanroom-artifact.json. Offline and local; the mock
+replays stay labelled mock — not stellar-core, not an RPC server,
+not live network.</p>
+<p class="small"><b>Adversarial PIN/QR abuse walkthrough (sisir42):</b>
+<code>make abuse-walkthrough</code> runs a deterministic 20-case corpus
+over the shipped claim modules, offline and labelled mock — not
+stellar-core, not an RPC server, not live network. Hostile-host pastes
+yield fragment-only same-page navigation (host dropped), truncated /
+oversized / homoglyph blobs and claimId overflow are refused with a
+next action, duplicate fragments cannot swap the claim, six weak PINs
+are refused, and share text never carries a 6-digit PIN: 20/20.
+Artifact: validation/abuse-walkthrough.json.</p>
+<p class="small"><b>Contract-level abuse execution (sisir43):</b>
+<code>make abuse-contract</code> runs the shipped contract + SAC token
+on the local Soroban host — not stellar-core, not an RPC server, not
+live network. 210 attacks refused 210/210: 200 secret guesses with
+attacker-bound commits, truncated/extended/empty secret, copied-secret
+front-run at same/+1 ledger (MIN_COMMIT_AGE), commit-grief cancel +
+early refund, replay after settle. Attacker balance 0, legit recipient
+then claims the exact 25,000,000 (no lockout grief), escrow 0.
+Artifact: validation/sisir43-abuse-results.json.</p>
+<p class="small"><b>Stateful sequence fuzzing (sisir44):</b>
+<code>make seqfuzz-contract</code> interleaves 5 seeds x 300 ops
+(create mid-sequence, commit, reveal right/wrong/copied, cancel
+right/wrong actor, refund early/late, ledger advance, replay bursts)
+against the shipped contract + SAC on the local Soroban host — not
+stellar-core, not an RPC server, not live network. An independent
+model predicts every success/refusal and checks invariants after
+every op: escrow = sum of Open claims, conservation, attacker 0,
+terminal monotonic, exactly-once exact payout. 292 claims, 1,792
+invariant checks, 1,269 predicted refusals, 563 successes, 292
+terminal payouts, escrow 0.
+Artifact: validation/sisir44-seqfuzz-results.json.</p>
+<p class="small"><b>Mutation testing (sisir45):</b>
+<code>make mutation-contract</code> seeds one bug at a time into a
+copy of the shipped contract (payout skim amount-1, cancel-auth
+skip, replay ignoring terminal status, early refund, commit-age
+zero, wrong-secret accepted, reveal after expiry, zero-amount
+create) and runs the deterministic oracle against each on the
+local Soroban host — not stellar-core, not an RPC server, not
+live network. First pass killed 6/8: replay and wrong-secret
+survived because a lone claim cannot fund a replay and a
+wrong-secret reveal against a right-secret commit fails the
+commit hash anyway. Oracle strengthened (pooled twin claim a
+replay could drain; guessed-secret commit where only the
+commitment check can refuse) — now 8/8 mutants killed, control
+passes, shipped contract restored and re-verified in place.
+Artifact: validation/sisir45-mutation-results.json.</p>
+<p class="small"><b>Reviewer self-run bundle (sisir46):</b>
+<code>make reviewer-bundle</code> packs app + validation records +
+REVIEWER.md + SHA256SUMS into one checksummed tar.gz a reviewer
+can extract and run without the working tree: sha256sum -c over
+every file, a one-byte tamper is detected, then the JS suite,
+judge-verify and label gate run inside the fresh extract with
+proxy env scrubbed. Local bundle only — not published, no public
+repo/URL/video yet (owner-gated); mock/simulated surfaces inside
+keep their labels, contract proofs stay local Soroban host, not
+stellar-core, not an RPC server, not live network. Secret scan
+0 unlabelled hits (one labelled testnet faucet exception named
+in REVIEWER.md).
+Artifact: validation/sisir46-reviewer-bundle.json.</p>
+<p class="small"><b>PIN-loss / copied-QR recovery (sisir47):</b>
+the claim page now routes a forgotten PIN or a copied QR to the one
+safe next step instead of a generic error: retry once, stop guessing
+after 3 wrong PINs (guidance, not a lockout — the contract has none),
+ask the sender to resend the PIN separately, sender cancel + reissue
+with a new PIN on v3 links, expiry auto-refund + reissue on legacy
+links that cannot cancel, urgent cancel/claim-now when QR and PIN
+both leaked, already-claimed/refunded named with the reissue route.
+EN + Bahasa Indonesia, route logic pure and unit-tested offline
+labelled mock — not live network, no PIN is ever recovered or shown
+by the page, publish still owner-gated.</p>
+<p class="small"><b>Recovery race proven on the local contract
+(sisir48):</b> the sisir47 route's promises now run end-to-end
+against the shipped contract + SAC on the local Soroban host —
+labelled mock, not live network, not stellar-core/RPC. Sender
+cancels first after a QR+PIN leak: attacker reveal refused,
+sender refunded exact, reissue with a new secret, and the stale
+old QR/secret is refused on the new envelope while the new secret
+claims exact. Attacker claims first: sender cancel is refused —
+the race window is real and named, speed is the protection.
+50 wrong guesses by a copied-QR holder are refused and the legit
+recipient still claims exact: no on-chain wrong-PIN throttling
+is shipped, because throttling keyed by claim id would hand the
+copied-QR holder a grief-lock over the legit recipient and the
+PIN never touches chain — stop guessing stays client guidance.
+Replay: <code>make recovery-contract</code>. Publish gated.</p>
+<p class="small"><b>Recovery interleavings fuzzed across
+generations (sisir49):</b> labelled mock, not live network, not
+stellar-core/RPC — shipped contract + SAC on the local Soroban
+host, 6 seeds x 350 random ops (2,100 ops, 84 logical payments,
+150 envelope generations, 66 reissues). Gen0 QR+PIN leaked to the
+attacker in ~70% of payments; commit/reveal/cancel/refund/reissue
+interleave in random order with current, stale and wrong secrets,
+and an independent model predicts every success/refusal (755
+succeeded, 1,314 refused, 2,106 invariant checks: escrow = sum
+Open, conservation, at most one claimed generation per payment,
+terminal monotonic). Leaked-gen0 race counted, not hidden:
+attacker claimed first 4, sender cancelled first 39, legit
+claimed first 13. Stale old-secret reveals on reissued envelopes
+refused 52/52, wrong guesses refused 162, legit claims after
+reissue 9, escrow drains to 0. Threat boundary for reviewers:
+the race window is real only on the leaked generation — speed
+(cancel) is the protection; reissue happens only after
+cancel/refund, never after a claim (31 such reissues blocked by
+the route guard in the fuzz, because reissuing a claimed payment
+would pay it twice); the stale QR is dead on every newer
+generation; no on-chain wrong-PIN throttling (grief-lock, sisir48);
+PIN never touches chain. Replay:
+<code>make interleave-contract</code>. Publish gated.</p>
+<p class="small"><b>Attacker-first loss boundary pinned
+(sisir50):</b> labelled mock, not live network, not
+stellar-core/RPC — shipped contract + SAC on the local Soroban
+host, 6 deterministic scenarios replaying the sisir49 fuzz's 4
+attacker-first losses as fixed regressions: earliest reveal
+(commit+2), near-expiry reveal, both-committed attacker-first,
+leaked envelope beside an unleaked one, cancel-before-reveal
+(the boundary that saves), and reissue-after-claim at
++0/+1/+10/+1000 ledgers blocked 4/4 by the status guard (an
+unguarded reissue pays the same payment twice). Max loss from a
+leaked QR+PIN = the leaked envelope amount exactly — attacker
+gain == sender loss == amount in stroops, recipient 0, escrow 0,
+conservation exact, other envelopes untouched; cancel before
+reveal saves the full amount. Seed-to-transcript diff: replay
+and compare transcript-hash fnv1a64=a6776e872a228688 (this
+regression) and fnv1a64=c153fbbeaf1cd7de (sisir49 interleave
+fuzz, fixed seeds); both commands and expected hashes are in the
+reviewer bundle's REVIEWER.md, and both contract tests are
+hash-pinned in clean-room prove. SHA-256 re-pin (sisir51,
+standard-tool verifiable, FNV kept): transcript-sha256=b152bcaced0e3766f9d89cdfca9a84a87e78ee4c54969ec9d1cc51a0107735fc
+(this regression, 586 bytes) and transcript-sha256=dd9958a93319191a21d75e5d7f17d2492e8f313e2b53d9446bb902d2d63eaf8f
+(sisir49 fuzz, 619786 bytes). Replay:
+<code>make race-regression-contract</code>. Publish gated.</p>
+</section>
+
+<section class="card"><h2>Verify in 90 seconds (clean machine, phone)</h2>
+<ol class="steps">
+<li class="done"><b>0–20s</b> — open the judge demo, tap through PIN + Claim on the first screen (390x844, no scroll hunt).</li>
+<li class="done"><b>20–90s</b> — on this page tap <b>Recount all races (one tap)</b> at the top: your browser fetches 560 unique txs from Horizon and re-derives 60 + 61 + 40 + pooled 180, verdict included; expect ALL RECOUNTS PASS. (Horizon latency varies; the count, not the clock, is the proof.)</li>
+</ol>
+<p class="small">No account, no wallet, no server of ours: Horizon testnet is
+the only dependency. If a fetch fails the page says unverified — it never
+prints PASS on missing chain data.</p></section>
+
+<section class="card" id="proof-claim"><h2>Single claim, end to end (5 XLM)</h2>
+<ol class="steps">
+<li class="done">Create (lock) — <a href="https://stellar.expert/explorer/testnet/tx/0da61e00373a31639626f597310b860000e7affc8e2c93a2121d1b9f7784d34a" target="_blank" rel="noopener">0da61e00…</a></li>
+<li class="done">Commit (bind to recipient wallet) — <a href="https://stellar.expert/explorer/testnet/tx/5b115c7b9e23e9efe171e775d5fa251f433a98ba62aab7569c93c9fe8a92b4f9" target="_blank" rel="noopener">5b115c7b…</a></li>
+<li class="done">Reveal after ≥2 ledgers (recipient +5 XLM, double-claim rejected) — <a href="https://stellar.expert/explorer/testnet/tx/a0616df75a41a68544dbcb068a20360c61ac21f11706901f7ce938dcb59592ba" target="_blank" rel="noopener">a0616df7…</a></li>
+<li class="done">Expiry refund, permissionless, pays only sender (1 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/e4371bd8e7379adc9120ccd17fa4318b288efc9cc4a0a89025befac07b16d362" target="_blank" rel="noopener">e4371bd8…</a></li>
+</ol></section>
+
+<section class="card"><h2>Batch amplop on the same contract</h2>
+<p class="small">Three THR envelopes funded from one list, each its own escrow
+claim; envelope #6 then claimed to a fresh wallet (balance 10,002.9914946 XLM).</p>
+<ol class="steps">
+<li class="done">Claim #6 · 3 XLM — <a href="https://stellar.expert/explorer/testnet/tx/169c8ce249ab730830e30aa5fbdbcb6952d600843cf34d0540f97109debcb21c" target="_blank" rel="noopener">169c8ce2…</a></li>
+<li class="done">Claim #7 · 2 XLM — <a href="https://stellar.expert/explorer/testnet/tx/52086035a808dae3896e26c012bd675e0fa57144c5b7b8bbcde48b4f39c33573" target="_blank" rel="noopener">52086035…</a></li>
+<li class="done">Claim #8 · 1 XLM — <a href="https://stellar.expert/explorer/testnet/tx/a7f159ca698c637e513b1d7f77ce14c9a38c9deca60149f9f06c01a23d4a3ccf" target="_blank" rel="noopener">a7f159ca…</a></li>
+</ol></section>
+
+
+<section class="card"><h2>Sender-funded activation — no friendbot for the recipient</h2>
+<p class="small">Sender locked 5 XLM claim + 2.2 XLM activation = 7.2 total.
+The recipient's fresh wallet did not exist; the activation wallet created
+it, the claim landed, and the activation leftover merged into the
+recipient: final balance <b>7.1909354 XLM</b>
+(5 + 2.2 − 0.0090646 fees), activation account now 404 on Horizon.</p>
+<ol class="steps">
+<li class="done">Fund activation wallet (2.2 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/b2c97ed3009f47f26f2b77f7aab24b9f38703b2d5f7947e336932cc97c0689f4" target="_blank" rel="noopener">b2c97ed3…</a></li>
+<li class="done">Lock escrow (5 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/dbae04a11cf3f2475eb6d6dac0748343b294bf897503f133f970d8883762abe6" target="_blank" rel="noopener">dbae04a1…</a></li>
+<li class="done">Activation creates recipient wallet (1.15 XLM, zero friendbot) — <a href="https://stellar.expert/explorer/testnet/tx/8bd0765562633099abefba88ca94973d133dbadc808c4e701b14568a37592e9f" target="_blank" rel="noopener">8bd07655…</a></li>
+<li class="done">Activation leftover account-merged to recipient — <a href="https://stellar.expert/explorer/testnet/tx/556f3b7db777102b6beea97b39150ca4881ac4445344ee40f0981cd4ff0d2a5c" target="_blank" rel="noopener">556f3b7d…</a></li>
+</ol></section>
+
+<section class="card"><h2>Batch activation — vouchers without friendbot</h2>
+<p class="small">Two envelopes (Sari 3 XLM, Budi 2 XLM): preview showed
+5 + 4.4 activation + 0.2 reserve = <b>9.6 XLM needed upfront</b>. Each
+voucher is a v2 link (123-char blob) carrying its own activation seed.
+Voucher 1 was claimed to a fresh wallet that did not exist; activation
+created it, leftover merged in: final balance <b>5.1908196 XLM</b>
+(3 + 2.2 − fees), activation account 404 on Horizon. Zero friendbot on
+the recipient path.</p>
+<ol class="steps">
+<li class="done">Fund activation, envelope 1 (2.2 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/ed000fa1834cdb1cf5927256369a8eec84348090277a66d1dbdd816208a1e7db" target="_blank" rel="noopener">ed000fa1…</a></li>
+<li class="done">Fund activation, envelope 2 (2.2 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/10f02539890367c9d2faa01bf2a54dfe6c4c5aec28fde9b373dfb3bdd53ae3d9" target="_blank" rel="noopener">10f02539…</a></li>
+<li class="done">Activation creates recipient wallet (1.15 XLM, zero friendbot) — <a href="https://stellar.expert/explorer/testnet/tx/2fadb98c3a3a80c3e180cf168ce4e7cf9cb25873fbeb29e75daa88c78a4fb537" target="_blank" rel="noopener">2fadb98c…</a></li>
+<li class="done">Activation leftover account-merged to recipient — <a href="https://stellar.expert/explorer/testnet/tx/e6552de40b207efdb8266f7d85085d90a5f55c780719fc38803697dc587f1f2e" target="_blank" rel="noopener">e6552de4…</a></li>
+</ol></section>
+
+<section class="card"><h2>Batch expiry — bulk refund + activation reclaim</h2>
+<p class="small">Two envelopes (Sari 3 XLM claim #12, Budi 2 XLM claim #13)
+funded on the batch's own 2-minute testnet-trial deadline, left unclaimed
+until the chain passed both expiry ledgers, then one press of
+<b>Refund all expired</b> refunded both escrows (5 XLM back to the sender)
+and named the 2 activation leftovers still reclaimable. Envelope #12's
+activation was then reclaimed with its voucher code and merged back;
+that activation account is now 404 on Horizon. Sender net spent for the
+whole cycle: <b>2.2293844 XLM</b> = envelope #13's still-reclaimable
+2.2 XLM activation + fees.</p>
+<ol class="steps">
+<li class="done">Bulk refund, claim #13 (2 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/0a9fad7a6d3cd1dbe109a945cc3c6c7d743986f284dfd9f96d2ae0073bce3cd9" target="_blank" rel="noopener">0a9fad7a…</a></li>
+<li class="done">Bulk refund, claim #12 (3 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/18948855a53ef1fef1b1e2c0a8abefe07ffc8f785f4874130e9f9d0d5295c66f" target="_blank" rel="noopener">18948855…</a></li>
+<li class="done">Activation reclaim merged back to sender — <a href="https://stellar.expert/explorer/testnet/tx/31ff03af052d21a26311845e6a00f78171b2530a20d86dd0fca464aff05c7e7a" target="_blank" rel="noopener">31ff03af…</a></li>
+</ol></section>
+
+<section class="card"><h2>Sponsored-reserve activation — float 2.2 → 1.3 XLM</h2>
+<p class="small">Batch Sari 3 + Budi 2 now previews <b>7.8 XLM needed
+upfront</b> (was 9.6): the sender sponsors each activation wallet's
+reserve and funds it 1.3 XLM; at claim time the activation sponsors the
+recipient's reserve and creates them with 0.15 XLM fee headroom. Voucher
+1 (claim #14) claimed to a nonexistent wallet, sponsorship revoked once
+the balance covered its own reserve, leftover merged in: final balance
+<b>4.2904362 XLM</b> (3 + 1.3 − fees), recipient <code>num_sponsored</code>
+0, activation account 404, sender still sponsors only envelope 2's
+activation. Legacy 2.2 links above still claim via the old path — the
+claim page reads the activation account and picks by chain state.</p>
+<ol class="steps">
+<li class="done">Sender sponsors + funds activation (1.3 XLM, 3 ops) — <a href="https://stellar.expert/explorer/testnet/tx/3442be466242dbca0854cc18bde923f9bde805ed3fe97b22842681f786bd71a9" target="_blank" rel="noopener">3442be46…</a></li>
+<li class="done">Activation sponsors + creates recipient (0.15 XLM, zero friendbot) — <a href="https://stellar.expert/explorer/testnet/tx/895e8d6707ab8994feeb3a57c5c99e15aa9296f8f80342df135860fc8f461e9d" target="_blank" rel="noopener">895e8d67…</a></li>
+<li class="done">Revoke recipient sponsorship (own reserve now) — <a href="https://stellar.expert/explorer/testnet/tx/a248edf60f66c8e756ab477ff0fafc41cd306b39e0181368e25a110b86b295b0" target="_blank" rel="noopener">a248edf6…</a></li>
+<li class="done">Activation leftover account-merged to recipient — <a href="https://stellar.expert/explorer/testnet/tx/c25ddf2eb7a1816e28901fad0fc8cf04a2e99566321349451969e473d6c529ec" target="_blank" rel="noopener">c25ddf2e…</a></li>
+</ol></section>
+
+<section class="card" id="proof-walletless"><h2>Walletless stablecoin — sponsored trustline (USDX)</h2>
+<p class="small">25 USDX (worthless test stablecoin; mainnet slot = USDC)
+locked in the same escrow via its SAC, claim #16. The recipient wallet did
+not exist: the activation wallet sponsored the account <b>and</b> the USDX
+trustline in the create transaction (2.6 XLM float), zero friendbot, zero
+recipient XLM. After reveal the sweep ran pay-excess → revoke-trustline →
+pay-excess → revoke-account → merge: final <b>25.0000000 USDX +
+2.5912865 XLM</b>, <code>num_sponsored</code> 0, activation 404. Repeated
+through the phone UI as claim #17 (25 USDX + 2.5902472 XLM).</p>
+<ol class="steps">
+<li class="done">Sender sponsors + funds activation (2.6 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/a015c911760443b5a1d2e11f9ba65de094b66f499b96966f2af6ef643ca09bbc" target="_blank" rel="noopener">a015c911…</a></li>
+<li class="done">Lock 25 USDX in escrow via SAC — <a href="https://stellar.expert/explorer/testnet/tx/cacd0a9d266e160af482d3ec3824443fdc3b70f1c5e44278c481b4826516b655" target="_blank" rel="noopener">cacd0a9d…</a></li>
+<li class="done">Activation creates wallet + sponsors USDX trustline (0.15 XLM, zero friendbot) — <a href="https://stellar.expert/explorer/testnet/tx/8d4dd90a2962f143431a900d10d95a26102cdf12c12fd20ed597520812b02a1c" target="_blank" rel="noopener">8d4dd90a…</a></li>
+<li class="done">Reveal: 25 USDX lands on the sponsored trustline — <a href="https://stellar.expert/explorer/testnet/tx/722210dee22884cb101d728d86ed14464f1eb00e79e804926fe9a2167470b6aa" target="_blank" rel="noopener">722210de…</a></li>
+<li class="done">Sweep merged activation leftover to recipient — <a href="https://stellar.expert/explorer/testnet/tx/56f4b3af46baf0c230d15081a2e193b47eb5485473125e245a9cd81bc038cb0e" target="_blank" rel="noopener">56f4b3af…</a></li>
+</ol></section>
+
+<section class="card"><h2>Batch stablecoin envelopes (USDX)</h2>
+<p class="small">Batch amplop in stablecoin: Sari 10 + Budi 15 USDX planned as
+<b>two balances</b> (25 USDX principal and 5.4 XLM activation/reserve, never
+summed), each envelope carrying its own 2.6 XLM sponsored activation.
+Sari claimed voucher #18 to a wallet that did not exist (account + USDX
+trustline sponsored, zero friendbot): final <b>10.0000000 USDX +
+2.5899875 XLM</b>, <code>num_sponsored</code> 0, her activation 404, while
+Budi's envelope #19 stayed open (sender still sponsoring its activation).</p>
+<ol class="steps">
+<li class="done">Sender sponsors + funds Sari activation (2.6 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/5a70034a4dbf1cd99871f852498879dbf3efaf818ef8edbf1137c069a62d2c10" target="_blank" rel="noopener">5a70034a…</a></li>
+<li class="done">Sender sponsors + funds Budi activation (2.6 XLM) — <a href="https://stellar.expert/explorer/testnet/tx/75bb903f095faf2e3a2c1ca4a4697416a5e3fa005eff094a2144c2240ccc55e1" target="_blank" rel="noopener">75bb903f…</a></li>
+<li class="done">Activation creates Sari wallet + sponsors USDX trustline — <a href="https://stellar.expert/explorer/testnet/tx/196cae84c4aabc05953dbf5b44fc58b8c5a8eeb34cef3b6c81afe3ab00a90170" target="_blank" rel="noopener">196cae84…</a></li>
+<li class="done">Sweep merged Sari activation leftover — <a href="https://stellar.expert/explorer/testnet/tx/0faddd332a5f8af804fe55cba4424b360d037b320e8a4bd8d91eb50e757051a9" target="_blank" rel="noopener">0faddd33…</a></li>
+</ol></section>
+
+<section class="card"><h2>Stranded-activation rescue — created but never revealed</h2>
+<p>Recipient wallet created (activation sponsors account + trustline) but the
+claim never revealed used to strand the whole activation float:
+<code>op_is_sponsor</code> blocks merge, <code>op_low_reserve</code> blocks
+revoke. <i>Reclaim activation</i> now previews exact numbers from chain state
+before the PIN is asked — sponsored recipient discovered from the activation
+wallet's own Horizon operations — then lifts the recipient to reserve + 0.05
+fee buffer (claim stays claimable), revokes, and merges the rest back to the
+sender; principal escrow untouched. Stablecoin nets <b>1.05 of 2.6 XLM</b>
+back (recipient keeps 1.55); XLM shape needs a named temporary 0.752 XLM
+sender top-up that merges back in the same flow, net <b>0.25 of 1.3</b>
+(recipient keeps 1.05). Plan math pinned in <code>npm test</code> +
+<code>npm run verify</code>, and proven live on testnet both shapes
+(10/10, real executor): stablecoin rescue merge
+<a href="https://stellar.expert/explorer/testnet/tx/96e53fa1028c2c4e4828cbc1471c87394972e143e8ba8210ce3a010ec2cba716" target="_blank" rel="noopener">96e53fa1…</a>
+(sender net +1.0499100 XLM, recipient 1.5500000, sponsored 0, activation 404),
+XLM rescue merge
+<a href="https://stellar.expert/explorer/testnet/tx/44096263c7ce775aeb2916ba92f4182656ba9c019c82343bd18571a3ebce80a8" target="_blank" rel="noopener">44096263…</a>
+(sender net +0.2499300 XLM after 0.75203 temporary top-up, recipient
+1.0500000, sponsored 0, activation 404).</p></section>
+
+<section class="card"><h2>Post-claim move-out — use the money, recover the reserve</h2>
+<p>Recipient claiming to the fresh in-page wallet can send from the claim
+page (EN/ID): destination checksum + trustline/reserve preview from Horizon
+state before signing, send disabled until preview, confirm dialog, partial
+send or send-everything-and-close (stablecoin payment → trustline removal →
+merge; XLM close to a new address createAccount → merge). Backup guard warns
+on leaving until the secret is confirmed saved or money moved out; refresh
+restores the panel. Live testnet 9/9 (real executor): USDX close-move-out
+<a href="https://stellar.expert/explorer/testnet/tx/2d43f35c9573ab94437955fc4bad541be73892df5b26021e65fbd18fd2cd41bb" target="_blank" rel="noopener">2d43f35c…</a>
+(recipient 404, dest +100 USDX exactly, +2.59988 XLM reserve recovered),
+XLM close to a missing address
+<a href="https://stellar.expert/explorer/testnet/tx/10f3158df920df400a4f9b70a20ccb937ae2ed9135dc3a7e6cf204b9cca64fb5" target="_blank" rel="noopener">10f3158d…</a>
+(recipient 404, new dest 6.29993 XLM reserve included), no-trustline
+destination blocked named with balance untouched.</p></section>
+
+<section class="card"><h2>Organizer recovery — new device, desk restored</h2>
+<p>History lives in one browser's local storage; a new phone used to orphan
+every envelope. <i>Recover history from CSV</i> imports the batch manifest
+or history CSV this app exports and restores rows/totals/refund/reclaim.
+Manifest claim codes are never stored on the new device, link/id mismatches
+and unknown assets are rejected named, existing rows win, re-import adds
+nothing, and Check status re-reads amount/asset/expiry from the chain.</p></section>
+
+<section class="card"><h2>Batch close-out — one manifest press</h2>
+<p>Expired USDX batch (claims #24/#25, Sari 10 + Budi 15, 2-minute deadline)
+closed from its manifest CSV in one press: 2 escrow refunds (25 USDX back)
+<a href="https://stellar.expert/explorer/testnet/tx/857adffcf59872c64bac476683133974ab5ed3fe4a33cff67ef9807d078cf9f9" target="_blank" rel="noopener">857adffc…</a> /
+<a href="https://stellar.expert/explorer/testnet/tx/2227d1042e9f0546be88b85644be9e0fbd7071858ebc903d39a36e705df392ec" target="_blank" rel="noopener">2227d104…</a>
++ 2 activation floats reclaimed (~5.2 XLM)
+<a href="https://stellar.expert/explorer/testnet/tx/e8c9e13dbbb2587c787bf39af4f6e6e840fe1aa300c5c7b4f1b73888a9bc86e6" target="_blank" rel="noopener">e8c9e13d…</a> /
+<a href="https://stellar.expert/explorer/testnet/tx/a2ba84a1b98bc16354ce9dfabd5cce657a9fd2d307c6c8812320bc108e7aff06" target="_blank" rel="noopener">a2ba84a1…</a>.
+Sender back to 100 USDX, sponsoring 0, activation wallets 404, codes never
+stored, re-run idempotent. Claimed/still-open envelopes are never touched.</p></section>
+
+<section class="card"><h2>Verify it yourself (3 minutes)</h2>
+<ol>
+<li><code>npm run verify</code> — offline bundle check: contract/tx constants
+match across README + pages, share text never carries a PIN, history CSV
+carries no link/code, batch retry invariants, screenshots present.</li>
+<li><code>npm test</code> — full JS suite (core, QR, hash parity, batch, history).</li>
+<li><code>npm run serve</code> — open the sender page on a phone viewport,
+Offline demo, PIN <code>654321</code>: wrong PIN first, then claim. Then the
+same on testnet: the sender locks claim + 1.3 XLM sponsored activation, and the
+recipient's fresh wallet is created by that activation — no friendbot
+on the recipient path, single claim or batch voucher.</li>
+</ol>
+<p class="small">Honest limits: testnet only; no mainnet, no IDR cash-out, no
+KYC — roadmap, not claimed. USDX is a worthless test stablecoin; mainnet slot is USDC. Freighter path is wired but
+not yet recorded live.</p></section>
+
+<footer><a href="index.html">Send money with TitipKlaim</a> · Stellar testnet, no real funds.</footer>
+</main></body></html>
