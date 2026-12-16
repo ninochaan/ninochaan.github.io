@@ -140,7 +140,7 @@ function readBody(req) {
 
 async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
-  const route = url.pathname;
+  let route = url.pathname.replace(/^\/api(?=\/(oauth\/|
 
   if (route === '/healthz') {
     return sendJson(res, 200, { ok: true, liveConfigured });
@@ -240,12 +240,29 @@ async function handle(req, res) {
   return sendJson(res, 404, { error: 'not found' });
 }
 
-http.createServer((req, res) => {
+function handler(req, res) {
   handle(req, res).catch((err) => {
     console.error(err);
     if (!res.headersSent) sendJson(res, 500, { error: 'server error' });
   });
-}).listen(PORT, () => {
-  console.log('Stallpoint listening on ' + PORT +
-    ' (liveConfigured=' + liveConfigured + ')');
-});
+}
+if (require.main === module) {
+  http.createServer(handler).listen(PORT, () => {
+    console.log('Stallpoint listening on ' + PORT);
+  });
+}
+module.exports = handler;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
