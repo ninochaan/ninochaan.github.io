@@ -10,7 +10,6 @@
 //             (NO read-exercise, NO read-body-measurement — live code must
 //             not call those surfaces; bodyweight is unavailable live and
 //             template ids come from workout history only)
-//   redirects https://warungpay.43.228.213.52.sslip.io/oauth/callback
 //             + localhost:3000 (exact registered string to re-verify in
 //             portal before first live attempt — see docs/OAUTH.md)
 // Verified 14 Dec 2026 against developers.hevy.com/authentication +
@@ -34,7 +33,6 @@
     authorizeUrl: "https://hevy.com/oauth/authorize", // portal
     tokenUrl: "https://hevy.com/api/token",           // portal
     redirectAllowlist: [
-      "https://warungpay.43.228.213.52.sslip.io/oauth/callback",
       "http://localhost:3000/oauth/callback",
       "http://localhost:3000/",
     ],
