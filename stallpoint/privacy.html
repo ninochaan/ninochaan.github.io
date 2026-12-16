@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stallpoint — privacy</title>
+<meta name="description" content="What Stallpoint reads from Hevy, what it keeps, and how disconnect deletes it.">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<header class="masthead"><div class="wrap">
+  <div class="brand"><span class="plate" aria-hidden="true"></span>
+    <h1>Stallpoint privacy</h1></div>
+  <p class="tagline">Plain version, no fine print games.</p>
+</div></header>
+<main class="wrap">
+  <section class="panel">
+    <h2 class="section-h">What Stallpoint reads</h2>
+    <p>When you connect Hevy, you approve exactly four scopes on Hevy's own
+    consent screen: read your workouts, read your routines, modify routines
+    (only to write a next block you approved, change by change), and read
+    your profile. Body measurements and the exercise catalogue are
+    <strong>not</strong> in the granted scopes, so Stallpoint cannot see
+    them — the bodyweight cause is reported as unavailable on a live
+    account rather than guessed.</p>
+    <h2 class="section-h">What is kept, and where</h2>
+    <p>Your Hevy access and refresh tokens live only in the server's
+    memory for the length of your session. They are never sent to the
+    browser, never written to a database, and a server restart drops them.
+    Your workout history is fetched to run the analysis and is not stored
+    after the session ends. Nothing is trained on your data and your data
+    is never sold, per Hevy Labs fair-play rules.</p>
+    <h2 class="section-h">Disconnect deletes it</h2>
+    <p>Disconnect destroys the server session and its tokens immediately.
+    After disconnect Stallpoint holds nothing of yours; reconnecting runs
+    the Hevy consent flow again from scratch. Routines Stallpoint wrote
+    for you stay in your Hevy account — they are yours, delete them in
+    Hevy whenever you like.</p>
+    <h2 class="section-h">Demo and local import</h2>
+    <p>The demo case files are synthetic athletes, labelled as such. A
+    CSV/JSON import is parsed in your browser only and never uploaded.</p>
+    <p><a href="/">← Back to Stallpoint</a></p>
+  </section>
+</main>
+<footer class="wrap foot">
+  <p>Stallpoint · Hevy Labs Hackathon entry in progress · Best Insight</p>
+</footer>
+</body></html>

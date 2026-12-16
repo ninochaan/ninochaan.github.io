@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stallpoint — plateau autopsy for Hevy</title>
+<meta name="description" content="Your lift stopped moving. Stallpoint runs the autopsy on your own Hevy history, shows the evidence with honest confidence, and proposes the next block.">
+<meta name="theme-color" content="#14333b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23c8402a%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2712%27 fill=%27%2314333b%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<a class="skip-link" href="#headline">Skip to the verdict</a>
+<header class="masthead">
+  <div class="wrap">
+    <div class="brand"><span class="plate" aria-hidden="true"></span>
+      <h1>Stallpoint</h1></div>
+    <p class="tagline">Your lift stopped moving. This is the autopsy — run on your
+    own Hevy history, evidence first, verdict second.</p>
+    <div class="mast-actions">
+      <button id="connect" class="btn btn-ghost" type="button">Connect Hevy</button>
+      <span id="mode-badge" class="mode-badge" role="status">DEMO — synthetic data</span>
+      <span class="unit-toggle" role="group" aria-label="Weight unit">
+        <button id="unit-kg" type="button" aria-pressed="true">kg</button><button id="unit-lb" type="button" aria-pressed="false">lb</button>
+      </span>
+      <span class="mast-note" id="connect-note">Demo — 12 labelled synthetic case files, identical engine to the real-account path.</span>
+      <button id="disconnect" class="btn btn-ghost" type="button" hidden>Disconnect</button>
+    </div>
+    <details class="oauth-box" id="oauth-box" hidden>
+      <summary>How connecting will work</summary>
+      <ol>
+        <li>You approve Stallpoint in Hevy (OAuth — read workouts, routines and profile; modify routines only).
+        Body measurements are not in the granted scopes, so the bodyweight
+        cause stays honestly unavailable on a live account.</li>
+        <li>The engine on this page analyses your history. Nothing is trained
+        on your data, nothing is sold.</li>
+        <li>A proposed next block is written back as a Hevy routine
+        <strong>only for the changes you tick</strong> — the approval gate is
+        enforced in code, not just in this UI.</li>
+      </ol>
+      <p class="note" id="oauth-note">The Stallpoint OAuth app exists in the Hevy
+      Developer Portal. Live connect switches on when the server runs with
+      the client secret in its environment; until then this page is a
+      labelled demo and the local import below is fully functional.
+      Tokens stay in server memory only — <a href="privacy.html">privacy</a>.</p>
+    </details>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section id="tour-bar" class="tour-bar" hidden aria-live="polite">
+    <p id="tour-caption"></p>
+    <div class="share-row">
+      <button id="tour-next" class="btn btn-share" type="button">Next stop</button>
+      <button id="tour-end" class="btn btn-share" type="button">End tour</button>
+    </div>
+  </section>
+
+  <section class="headline" aria-live="polite">
+    <p class="headline-label">Headline finding · 60-second judge path</p>
+    <p id="headline" class="headline-text"></p>
+    <div id="summary-nums" class="summary-nums"></div>
+    <div id="decision" class="decision" aria-label="Evidence, limits and next move"></div>
+    <div class="share-row">
+      <button id="tour" class="btn btn-primary" type="button">Judge tour (6 stops)</button>
+      <button id="see-evidence" class="btn btn-share" type="button">Full autopsy ↓</button>
+      <button id="share-png" class="btn btn-share" type="button">Share PNG card</button>
+      <span id="share-status" class="note" aria-live="polite"></span>
+    </div>
+    <div id="whatif" class="whatif" hidden>
+      <p class="whatif-h">What if I just…? <span>Alternatives priced honestly — doing nothing is priced, the rest are bounded, none promise kg.</span></p>
+      <div id="whatif-btns" class="share-row" role="group" aria-label="What-if alternatives"></div>
+      <p id="whatif-out" class="whatif-out" aria-live="polite"></p>
+    </div>
+    <p id="pattern" class="pattern" hidden></p>
+  </section>
+
+  <section id="gym" class="panel gym" aria-labelledby="gym-h" hidden>
+    <h2 id="gym-h" class="section-h">Gym day — train this session</h2>
+    <div id="gym-body"></div>
+  </section>
+
+  <section aria-labelledby="cases-h">
+    <h2 id="cases-h" class="section-h">Case files</h2>
+    <div id="cases" class="cases" role="group" aria-label="Choose a sample athlete"></div>
+    <p id="story" class="story"></p>
+  </section>
+
+  <div id="out"></div>
+
+  <div class="share-row" aria-label="Export this autopsy">
+      <button id="copy-card" class="btn btn-share" type="button">Copy autopsy summary</button>
+      <button id="download-card" class="btn btn-share" type="button">Download .txt</button>
+      <button id="download-json" class="btn btn-share" type="button">Download .json</button>
+  </div>
+
+  <section class="panel" aria-labelledby="own-h">
+    <h2 id="own-h" class="section-h">Try your own history</h2>
+    <p class="import-row">
+      <label for="import-file"><strong>Or try your own history</strong> —
+      import a CSV/JSON export; it is parsed on this device only, never uploaded:</label>
+      <input id="import-file" type="file" accept=".csv,.json,text/csv,application/json">
+      <span id="import-status" class="note" aria-live="polite"></span>
+    </p>
+    <p class="import-row">
+      <label><input id="blind-audit-toggle" type="checkbox">
+      <strong>Blind audit</strong> — label each lift yourself
+      <em>before</em> Stallpoint shows its verdicts, then reveal and
+      export the match/miss record. For consented real histories:
+      agreement is recorded honestly, disagreements included.</label>
+    </p>
+  </section>
+
+  <section id="blind-audit" class="panel" hidden aria-labelledby="blind-h">
+    <h2 id="blind-h" class="section-h">Blind audit — your labels first</h2>
+    <div id="blind-audit-body"></div>
+  </section>
+
+  <section id="audit-pack" class="panel" aria-labelledby="pack-h">
+    <h2 id="pack-h" class="section-h">Audit pack — pool blind audits</h2>
+    <p class="note">Ran the blind audit with 3–5 consented lifters? Import
+    their exported audit records (.json) here: each record is
+    checksum-verified and de-duplicated, verdict and cause agreement are
+    pooled separately, disagreements are published as-is, and lifters are
+    anonymised (A/B/C — source filenames stripped). Local only, nothing
+    uploaded. Below 3 lifters or 10 labelled lifts it refuses to call the
+    result a rate.</p>
+    <p class="import-row">
+      <label for="audit-pack-file"><strong>Import audit records</strong></label>
+      <input id="audit-pack-file" type="file" multiple accept=".json,application/json">
+      <span id="audit-pack-status" class="note" aria-live="polite"></span>
+    </p>
+    <div id="audit-pack-body"></div>
+  </section>
+
+  <section aria-labelledby="heat-h" class="panel">
+    <h2 id="heat-h" class="section-h">Muscle volume — last 8 weeks</h2>
+    <p class="note">Hard sets per week. A muscle whose row fades while its lift
+    flatlines is the first suspect; a row that suddenly doubles is the second.</p>
+    <div id="heatmap" class="heatmap"></div>
+  </section>
+
+  <section aria-labelledby="bench-h" class="panel">
+    <h2 id="bench-h" class="section-h">Why not a simple rule?</h2>
+    <p class="note">A dashboard rule — "best e1RM flat 4 weeks = plateau,
+    add volume" — scored against Stallpoint on the 12 labelled synthetic
+    case files above, whose designed answers are known. Synthetic only:
+    beating a naive rule here is not real-world accuracy.</p>
+    <div id="baseline-benchmark"></div>
+  </section>
+
+  <section aria-labelledby="mc-h" class="panel">
+    <h2 id="mc-h" class="section-h">Stress test: 280 randomised athletes</h2>
+    <p class="note">The 12 case files above are designed, so acing them proves
+    little. This lab generates 280 randomised synthetic athletes (7 scenarios
+    × 40 seeds — randomised loads, gain rates, stall onsets, day-form noise,
+    missed weeks) whose true answer the generator knows and the engine does
+    not, then publishes every miss and how often each confidence band was
+    right. Synthetic only: this is not real-world accuracy on Hevy accounts.</p>
+    <div id="monte-carlo"></div>
+  </section>
+
+  <section aria-labelledby="ind-h" class="panel">
+    <h2 id="ind-h" class="section-h">Second simulator: does the fatigue call survive a different world?</h2>
+    <p class="note">The stress test above and the engine grew up together, so a
+    rule tuned there might only fit its own simulator. This check uses a
+    second generator with different mechanics — daily fitness/fatigue state,
+    irregular training days, load picked from latent capacity — that the
+    fatigue-regression route was never tuned on. Dose-up athletes should read
+    regressing with a volume-spike lead; steady, plateau and dose-down
+    athletes must not. Still synthetic: generalisation across simulators,
+    not real Hevy accuracy.</p>
+    <div id="independent-lab"></div>
+  </section>
+
+  <section aria-labelledby="badge-h" class="panel">
+    <h2 id="badge-h" class="section-h">Band badge check: does the badge predict the next band?</h2>
+    <p class="note">Every forecast carries an evidence badge (held-on-log /
+    mixed / thin / disagrees) graded on how often its band held past
+    4-week windows. Those thresholds were judgement calls — so here they
+    are frozen and scored walk-forward on 200 synthetic lifts (8 regimes:
+    steady gain, plateau, regress, volatile, level shifts, decelerating,
+    noisy gain) they never saw. A “disagrees” band is widened 1.5× in the
+    shipped forecast; this lab publishes whether that widening earns its
+    width. Synthetic only, weekly windows overlap — the blind human audit
+    remains the real-world proof.</p>
+    <div id="band-badge-lab"></div>
+  </section>
+
+  <section aria-labelledby="decision-h" class="panel">
+    <h2 id="decision-h" class="section-h">Decision check: does the prior sheet beat always holding?</h2>
+    <p class="note">When bodyweight drift crosses the boundary, the autopsy
+    shows a prior decision sheet and locks the action to
+    hold-bodyweight-steady-first. Warning coverage is not a decision
+    result, so here three policies are scored by decision loss on a fresh
+    synthetic holdout the sheet was never tuned on: always-hold,
+    sheet-driven (act only when the sheet says prior-robust), and
+    always-act on the lead cause. Cost model, stated: acting on a wrong
+    lead wastes a block (1.0), holding costs one block of delay (0.25
+    below, swept in the engine), acting on a correct lead costs 0. The
+    prior is the unmeasured fatigue-true share of flagged stalls — only
+    real exports can measure it. Synthetic only.</p>
+    <div id="decision-loss-lab"></div>
+  </section>
+
+  <section class="panel honesty" aria-labelledby="honest-h">
+    <h2 id="honest-h" class="section-h">What this cannot see</h2>
+    <p>Sleep, stress, technique, food quality, life schedule — none of
+    that is in Hevy, so none of it is in the diagnosis. The one exception
+    is what you wrote yourself: exercise notes mentioning pain, illness,
+    a planned deload, a variant or equipment change are read as context
+    (categories and dates only — raw note text is never exported), and a
+    pain era suppresses the load prescription instead of diagnosing you.
+    A stall with no evidence is reported as exactly that. Sample athletes
+    are synthetic; no user data is trained on or sold, per Hevy Labs
+    rules.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Stallpoint · Hevy Labs Hackathon entry in progress · Best Insight · <a href="privacy.html">Privacy</a></p>
+</footer>
+
+<script src="src/engine.js"></script>
+<script src="src/sample-data.js"></script>
+<script src="src/hevy-adapter.js"></script>
+<script src="app.js"></script>
+</body></html>
