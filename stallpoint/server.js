@@ -140,7 +140,7 @@ function readBody(req) {
 
 async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
-  let route = url.pathname.replace(/^\/api(?=\/(oauth\/|
+  let route = url.pathname;  if (route.startsWith('/api/oauth/')) route = route.slice(4);  if (route === '/api/healthz') route = '/healthz';
 
   if (route === '/healthz') {
     return sendJson(res, 200, { ok: true, liveConfigured });
