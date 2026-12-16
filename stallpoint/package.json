@@ -1,0 +1,13 @@
+{
+  "name": "stallpoint",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateau autopsy for Hevy lifters",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
