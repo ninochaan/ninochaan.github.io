@@ -1,0 +1,339 @@
+{
+ "sisir": 38,
+ "n": 14993,
+ "columns": [
+  "Type",
+  "Name",
+  "Age",
+  "Breed1",
+  "Breed2",
+  "Gender",
+  "Color1",
+  "Color2",
+  "Color3",
+  "MaturitySize",
+  "FurLength",
+  "Vaccinated",
+  "Dewormed",
+  "Sterilized",
+  "Health",
+  "Quantity",
+  "Fee",
+  "State",
+  "RescuerID",
+  "VideoAmt",
+  "Description",
+  "PetID",
+  "PhotoAmt",
+  "AdoptionSpeed"
+ ],
+ "date_columns": [],
+ "n_rescuers": 5595,
+ "rescuer_size": {
+  "median": 1.0,
+  "max": 459,
+  "share_rows_in_multi_row_rescuers": 0.7477
+ },
+ "shipped_split_rescuer_overlap": {
+  "test_rows_whose_rescuer_in_train_share": 0.6951,
+  "val_rows_whose_rescuer_in_train_share": 0.703
+ },
+ "group_cv": {
+  "bare": {
+   "oof_auc": 0.6353,
+   "oof_logloss": 0.6665,
+   "fold_auc_mean": 0.6381,
+   "fold_auc_sd": 0.0127,
+   "cluster_boot_auc_ci95": [
+    0.6205,
+    0.6493
+   ],
+   "per_fold": [
+    {
+     "fold": 0,
+     "n": 3027,
+     "prev": 0.4936,
+     "auc": 0.6213,
+     "logloss": 0.6759
+    },
+    {
+     "fold": 1,
+     "n": 3060,
+     "prev": 0.4824,
+     "auc": 0.6567,
+     "logloss": 0.6639
+    },
+    {
+     "fold": 2,
+     "n": 3021,
+     "prev": 0.4952,
+     "auc": 0.6355,
+     "logloss": 0.6669
+    },
+    {
+     "fold": 3,
+     "n": 2984,
+     "prev": 0.5077,
+     "auc": 0.6295,
+     "logloss": 0.6681
+    },
+    {
+     "fold": 4,
+     "n": 2901,
+     "prev": 0.5364,
+     "auc": 0.6477,
+     "logloss": 0.6576
+    }
+   ]
+  },
+  "default": {
+   "oof_auc": 0.6617,
+   "oof_logloss": 0.6546,
+   "fold_auc_mean": 0.6662,
+   "fold_auc_sd": 0.0186,
+   "cluster_boot_auc_ci95": [
+    0.6406,
+    0.6796
+   ],
+   "per_fold": [
+    {
+     "fold": 0,
+     "n": 3027,
+     "prev": 0.4936,
+     "auc": 0.6412,
+     "logloss": 0.6711
+    },
+    {
+     "fold": 1,
+     "n": 3060,
+     "prev": 0.4824,
+     "auc": 0.6937,
+     "logloss": 0.6422
+    },
+    {
+     "fold": 2,
+     "n": 3021,
+     "prev": 0.4952,
+     "auc": 0.6644,
+     "logloss": 0.6545
+    },
+    {
+     "fold": 3,
+     "n": 2984,
+     "prev": 0.5077,
+     "auc": 0.6526,
+     "logloss": 0.6576
+    },
+    {
+     "fold": 4,
+     "n": 2901,
+     "prev": 0.5364,
+     "auc": 0.6791,
+     "logloss": 0.6473
+    }
+   ]
+  },
+  "full": {
+   "oof_auc": 0.6759,
+   "oof_logloss": 0.6473,
+   "fold_auc_mean": 0.6808,
+   "fold_auc_sd": 0.0173,
+   "cluster_boot_auc_ci95": [
+    0.6547,
+    0.6936
+   ],
+   "per_fold": [
+    {
+     "fold": 0,
+     "n": 3027,
+     "prev": 0.4936,
+     "auc": 0.6556,
+     "logloss": 0.665
+    },
+    {
+     "fold": 1,
+     "n": 3060,
+     "prev": 0.4824,
+     "auc": 0.7026,
+     "logloss": 0.6371
+    },
+    {
+     "fold": 2,
+     "n": 3021,
+     "prev": 0.4952,
+     "auc": 0.6832,
+     "logloss": 0.6419
+    },
+    {
+     "fold": 3,
+     "n": 2984,
+     "prev": 0.5077,
+     "auc": 0.6676,
+     "logloss": 0.6509
+    },
+    {
+     "fold": 4,
+     "n": 2901,
+     "prev": 0.5364,
+     "auc": 0.6951,
+     "logloss": 0.6413
+    }
+   ]
+  }
+ },
+ "random_cv": {
+  "bare": {
+   "oof_auc": 0.6424,
+   "oof_logloss": 0.6636,
+   "fold_auc_mean": 0.644,
+   "fold_auc_sd": 0.0069,
+   "cluster_boot_auc_ci95": [
+    0.6269,
+    0.6564
+   ],
+   "per_fold": [
+    {
+     "fold": 0,
+     "n": 3000,
+     "prev": 0.5027,
+     "auc": 0.6497,
+     "logloss": 0.6625
+    },
+    {
+     "fold": 1,
+     "n": 2999,
+     "prev": 0.5028,
+     "auc": 0.6455,
+     "logloss": 0.662
+    },
+    {
+     "fold": 2,
+     "n": 2998,
+     "prev": 0.5027,
+     "auc": 0.6501,
+     "logloss": 0.661
+    },
+    {
+     "fold": 3,
+     "n": 2998,
+     "prev": 0.5027,
+     "auc": 0.6311,
+     "logloss": 0.6693
+    },
+    {
+     "fold": 4,
+     "n": 2998,
+     "prev": 0.5027,
+     "auc": 0.6438,
+     "logloss": 0.6631
+    }
+   ]
+  },
+  "default": {
+   "oof_auc": 0.6728,
+   "oof_logloss": 0.6468,
+   "fold_auc_mean": 0.6734,
+   "fold_auc_sd": 0.0059,
+   "cluster_boot_auc_ci95": [
+    0.6531,
+    0.6895
+   ],
+   "per_fold": [
+    {
+     "fold": 0,
+     "n": 3000,
+     "prev": 0.5027,
+     "auc": 0.6648,
+     "logloss": 0.6519
+    },
+    {
+     "fold": 1,
+     "n": 2999,
+     "prev": 0.5028,
+     "auc": 0.6775,
+     "logloss": 0.6459
+    },
+    {
+     "fold": 2,
+     "n": 2998,
+     "prev": 0.5027,
+     "auc": 0.6688,
+     "logloss": 0.6485
+    },
+    {
+     "fold": 3,
+     "n": 2998,
+     "prev": 0.5027,
+     "auc": 0.6749,
+     "logloss": 0.6468
+    },
+    {
+     "fold": 4,
+     "n": 2998,
+     "prev": 0.5027,
+     "auc": 0.6811,
+     "logloss": 0.6409
+    }
+   ]
+  },
+  "full": {
+   "oof_auc": 0.6862,
+   "oof_logloss": 0.6396,
+   "fold_auc_mean": 0.6866,
+   "fold_auc_sd": 0.0048,
+   "cluster_boot_auc_ci95": [
+    0.6661,
+    0.7028
+   ],
+   "per_fold": [
+    {
+     "fold": 0,
+     "n": 3000,
+     "prev": 0.5027,
+     "auc": 0.6803,
+     "logloss": 0.6447
+    },
+    {
+     "fold": 1,
+     "n": 2999,
+     "prev": 0.5028,
+     "auc": 0.6852,
+     "logloss": 0.6397
+    },
+    {
+     "fold": 2,
+     "n": 2998,
+     "prev": 0.5027,
+     "auc": 0.6858,
+     "logloss": 0.6403
+    },
+    {
+     "fold": 3,
+     "n": 2998,
+     "prev": 0.5027,
+     "auc": 0.6868,
+     "logloss": 0.639
+    },
+    {
+     "fold": 4,
+     "n": 2998,
+     "prev": 0.5027,
+     "auc": 0.695,
+     "logloss": 0.6342
+    }
+   ]
+  }
+ },
+ "group_minus_random_oof_auc": {
+  "bare": -0.0071,
+  "default": -0.0111,
+  "full": -0.0103
+ },
+ "shipped_reference": {
+  "test_auc_bare": 0.6443,
+  "test_auc_default": 0.6793,
+  "test_auc_full_python": 0.6945,
+  "app_path_test_auc": 0.695,
+  "note": "single seed42 random split, train 10494/val 2249/test 2250; CV trains on ~68% per fold (inner cal) so levels not directly comparable - group-vs-random delta is the estimand"
+ }
+}

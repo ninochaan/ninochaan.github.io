@@ -1,0 +1,803 @@
+{
+ "sisir": 43,
+ "taus": [
+  -0.5,
+  0,
+  0.25,
+  0.5,
+  1,
+  1.5,
+  2,
+  3
+ ],
+ "costs": [
+  0,
+  0.25,
+  0.5,
+  1,
+  2
+ ],
+ "sweep": {
+  "val": {
+   "-0.5": {
+    "share": 1.0,
+    "nRec": 2249,
+    "meanGainRec": 1.9028,
+    "capturedPtsPerListing": 1.9028,
+    "marginalShareOfRec": 0.1147,
+    "netBenefitPerListing": {
+     "0": 1.9028,
+     "0.25": 1.6528,
+     "0.5": 1.4028,
+     "1": 0.9028,
+     "2": -0.0972
+    }
+   },
+   "0": {
+    "share": 0.6625,
+    "nRec": 1490,
+    "meanGainRec": 2.872,
+    "capturedPtsPerListing": 1.9028,
+    "marginalShareOfRec": 0.1732,
+    "netBenefitPerListing": {
+     "0": 1.9028,
+     "0.25": 1.7371,
+     "0.5": 1.5715,
+     "1": 1.2402,
+     "2": 0.5777
+    }
+   },
+   "0.25": {
+    "share": 0.61,
+    "nRec": 1372,
+    "meanGainRec": 3.1063,
+    "capturedPtsPerListing": 1.895,
+    "marginalShareOfRec": 0.102,
+    "netBenefitPerListing": {
+     "0": 1.895,
+     "0.25": 1.7425,
+     "0.5": 1.59,
+     "1": 1.2849,
+     "2": 0.6749
+    }
+   },
+   "0.5": {
+    "share": 0.5478,
+    "nRec": 1232,
+    "meanGainRec": 3.4144,
+    "capturedPtsPerListing": 1.8704,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.8704,
+     "0.25": 1.7334,
+     "0.5": 1.5965,
+     "1": 1.3226,
+     "2": 0.7748
+    }
+   },
+   "1": {
+    "share": 0.446,
+    "nRec": 1003,
+    "meanGainRec": 4.0076,
+    "capturedPtsPerListing": 1.7873,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.7873,
+     "0.25": 1.6758,
+     "0.5": 1.5643,
+     "1": 1.3413,
+     "2": 0.8953
+    }
+   },
+   "1.5": {
+    "share": 0.3553,
+    "nRec": 799,
+    "meanGainRec": 4.7046,
+    "capturedPtsPerListing": 1.6714,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.6714,
+     "0.25": 1.5826,
+     "0.5": 1.4938,
+     "1": 1.3161,
+     "2": 0.9609
+    }
+   },
+   "2": {
+    "share": 0.2899,
+    "nRec": 652,
+    "meanGainRec": 5.361,
+    "capturedPtsPerListing": 1.5542,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.5542,
+     "0.25": 1.4817,
+     "0.5": 1.4092,
+     "1": 1.2643,
+     "2": 0.9744
+    }
+   },
+   "3": {
+    "share": 0.1863,
+    "nRec": 419,
+    "meanGainRec": 6.9558,
+    "capturedPtsPerListing": 1.2959,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.2959,
+     "0.25": 1.2493,
+     "0.5": 1.2028,
+     "1": 1.1096,
+     "2": 0.9233
+    }
+   }
+  },
+  "test": {
+   "-0.5": {
+    "share": 1.0,
+    "nRec": 2250,
+    "meanGainRec": 1.9087,
+    "capturedPtsPerListing": 1.9087,
+    "marginalShareOfRec": 0.1071,
+    "netBenefitPerListing": {
+     "0": 1.9087,
+     "0.25": 1.6587,
+     "0.5": 1.4087,
+     "1": 0.9087,
+     "2": -0.0913
+    }
+   },
+   "0": {
+    "share": 0.6631,
+    "nRec": 1492,
+    "meanGainRec": 2.8784,
+    "capturedPtsPerListing": 1.9087,
+    "marginalShareOfRec": 0.1615,
+    "netBenefitPerListing": {
+     "0": 1.9087,
+     "0.25": 1.7429,
+     "0.5": 1.5771,
+     "1": 1.2456,
+     "2": 0.5824
+    }
+   },
+   "0.25": {
+    "share": 0.6182,
+    "nRec": 1391,
+    "meanGainRec": 3.076,
+    "capturedPtsPerListing": 1.9016,
+    "marginalShareOfRec": 0.1006,
+    "netBenefitPerListing": {
+     "0": 1.9016,
+     "0.25": 1.7471,
+     "0.5": 1.5925,
+     "1": 1.2834,
+     "2": 0.6652
+    }
+   },
+   "0.5": {
+    "share": 0.556,
+    "nRec": 1251,
+    "meanGainRec": 3.3764,
+    "capturedPtsPerListing": 1.8773,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.8773,
+     "0.25": 1.7383,
+     "0.5": 1.5993,
+     "1": 1.3213,
+     "2": 0.7653
+    }
+   },
+   "1": {
+    "share": 0.4347,
+    "nRec": 978,
+    "meanGainRec": 4.0938,
+    "capturedPtsPerListing": 1.7794,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.7794,
+     "0.25": 1.6708,
+     "0.5": 1.5621,
+     "1": 1.3448,
+     "2": 0.9101
+    }
+   },
+   "1.5": {
+    "share": 0.3493,
+    "nRec": 786,
+    "meanGainRec": 4.7788,
+    "capturedPtsPerListing": 1.6694,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.6694,
+     "0.25": 1.582,
+     "0.5": 1.4947,
+     "1": 1.32,
+     "2": 0.9707
+    }
+   },
+   "2": {
+    "share": 0.2853,
+    "nRec": 642,
+    "meanGainRec": 5.4503,
+    "capturedPtsPerListing": 1.5552,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.5552,
+     "0.25": 1.4838,
+     "0.5": 1.4125,
+     "1": 1.2698,
+     "2": 0.9845
+    }
+   },
+   "3": {
+    "share": 0.1853,
+    "nRec": 417,
+    "meanGainRec": 7.042,
+    "capturedPtsPerListing": 1.3051,
+    "marginalShareOfRec": 0.0,
+    "netBenefitPerListing": {
+     "0": 1.3051,
+     "0.25": 1.2588,
+     "0.5": 1.2124,
+     "1": 1.1198,
+     "2": 0.9344
+    }
+   }
+  }
+ },
+ "sweepAll": {
+  "-0.5": {
+   "share": 1.0,
+   "nRec": 4499,
+   "meanGainRec": 1.9057,
+   "capturedPtsPerListing": 1.9057,
+   "marginalShareOfRec": 0.1109,
+   "netBenefitPerListing": {
+    "0": 1.9057,
+    "0.25": 1.6557,
+    "0.5": 1.4057,
+    "1": 0.9057,
+    "2": -0.0943
+   }
+  },
+  "0": {
+   "share": 0.6628,
+   "nRec": 2982,
+   "meanGainRec": 2.8752,
+   "capturedPtsPerListing": 1.9057,
+   "marginalShareOfRec": 0.1673,
+   "netBenefitPerListing": {
+    "0": 1.9057,
+    "0.25": 1.74,
+    "0.5": 1.5743,
+    "1": 1.2429,
+    "2": 0.5801
+   }
+  },
+  "0.25": {
+   "share": 0.6141,
+   "nRec": 2763,
+   "meanGainRec": 3.091,
+   "capturedPtsPerListing": 1.8983,
+   "marginalShareOfRec": 0.1013,
+   "netBenefitPerListing": {
+    "0": 1.8983,
+    "0.25": 1.7448,
+    "0.5": 1.5912,
+    "1": 1.2842,
+    "2": 0.67
+   }
+  },
+  "0.5": {
+   "share": 0.5519,
+   "nRec": 2483,
+   "meanGainRec": 3.3952,
+   "capturedPtsPerListing": 1.8738,
+   "marginalShareOfRec": 0.0,
+   "netBenefitPerListing": {
+    "0": 1.8738,
+    "0.25": 1.7359,
+    "0.5": 1.5979,
+    "1": 1.3219,
+    "2": 0.77
+   }
+  },
+  "1": {
+   "share": 0.4403,
+   "nRec": 1981,
+   "meanGainRec": 4.0501,
+   "capturedPtsPerListing": 1.7834,
+   "marginalShareOfRec": 0.0,
+   "netBenefitPerListing": {
+    "0": 1.7834,
+    "0.25": 1.6733,
+    "0.5": 1.5632,
+    "1": 1.343,
+    "2": 0.9027
+   }
+  },
+  "1.5": {
+   "share": 0.3523,
+   "nRec": 1585,
+   "meanGainRec": 4.7414,
+   "capturedPtsPerListing": 1.6704,
+   "marginalShareOfRec": 0.0,
+   "netBenefitPerListing": {
+    "0": 1.6704,
+    "0.25": 1.5823,
+    "0.5": 1.4942,
+    "1": 1.3181,
+    "2": 0.9658
+   }
+  },
+  "2": {
+   "share": 0.2876,
+   "nRec": 1294,
+   "meanGainRec": 5.4053,
+   "capturedPtsPerListing": 1.5547,
+   "marginalShareOfRec": 0.0,
+   "netBenefitPerListing": {
+    "0": 1.5547,
+    "0.25": 1.4828,
+    "0.5": 1.4109,
+    "1": 1.2671,
+    "2": 0.9794
+   }
+  },
+  "3": {
+   "share": 0.1858,
+   "nRec": 836,
+   "meanGainRec": 6.9988,
+   "capturedPtsPerListing": 1.3005,
+   "marginalShareOfRec": 0.0,
+   "netBenefitPerListing": {
+    "0": 1.3005,
+    "0.25": 1.2541,
+    "0.5": 1.2076,
+    "1": 1.1147,
+    "2": 0.9289
+   }
+  }
+ },
+ "subgroupsAll": {
+  "medical>=1": {
+   "n": 154,
+   "tau0": {
+    "share": 0.4935,
+    "meanGainRec": 2.5974,
+    "nbC05": 1.0351,
+    "nbC1": 0.7883
+   },
+   "tau0.5": {
+    "share": 0.4221,
+    "meanGainRec": 2.9908,
+    "nbC05": 1.0513,
+    "nbC1": 0.8403
+   },
+   "tau1": {
+    "share": 0.3182,
+    "meanGainRec": 3.7041,
+    "nbC05": 1.0195,
+    "nbC1": 0.8604
+   }
+  },
+  "senior>=60mo": {
+   "n": 171,
+   "tau0": {
+    "share": 0.5848,
+    "meanGainRec": 2.362,
+    "nbC05": 1.0889,
+    "nbC1": 0.7965
+   },
+   "tau0.5": {
+    "share": 0.4854,
+    "meanGainRec": 2.7819,
+    "nbC05": 1.1076,
+    "nbC1": 0.8649
+   },
+   "tau1": {
+    "share": 0.3684,
+    "meanGainRec": 3.3921,
+    "nbC05": 1.0655,
+    "nbC1": 0.8813
+   }
+  },
+  "photoCount<=2": {
+   "n": 1793,
+   "tau0": {
+    "share": 0.8773,
+    "meanGainRec": 4.5216,
+    "nbC05": 3.5282,
+    "nbC1": 3.0895
+   },
+   "tau0.5": {
+    "share": 0.8316,
+    "meanGainRec": 4.7532,
+    "nbC05": 3.5368,
+    "nbC1": 3.121
+   },
+   "tau1": {
+    "share": 0.7724,
+    "meanGainRec": 5.0558,
+    "nbC05": 3.5191,
+    "nbC1": 3.1329
+   }
+  },
+  "photoCount>=6": {
+   "n": 761,
+   "tau0": {
+    "share": 0.3206,
+    "meanGainRec": 0.4143,
+    "nbC05": -0.0275,
+    "nbC1": -0.1878
+   },
+   "tau0.5": {
+    "share": 0.0854,
+    "meanGainRec": 0.7985,
+    "nbC05": 0.0255,
+    "nbC1": -0.0172
+   },
+   "tau1": {
+    "share": 0.0066,
+    "meanGainRec": 1.12,
+    "nbC05": 0.0041,
+    "nbC1": 0.0008
+   }
+  },
+  "cat": {
+   "n": 2085,
+   "tau0": {
+    "share": 0.6494,
+    "meanGainRec": 2.7974,
+    "nbC05": 1.4919,
+    "nbC1": 1.1672
+   },
+   "tau0.5": {
+    "share": 0.5319,
+    "meanGainRec": 3.3527,
+    "nbC05": 1.5173,
+    "nbC1": 1.2514
+   },
+   "tau1": {
+    "share": 0.4115,
+    "meanGainRec": 4.0958,
+    "nbC05": 1.4797,
+    "nbC1": 1.274
+   }
+  },
+  "dog": {
+   "n": 2414,
+   "tau0": {
+    "share": 0.6744,
+    "meanGainRec": 2.9399,
+    "nbC05": 1.6454,
+    "nbC1": 1.3082
+   },
+   "tau0.5": {
+    "share": 0.5692,
+    "meanGainRec": 3.4296,
+    "nbC05": 1.6675,
+    "nbC1": 1.3829
+   },
+   "tau1": {
+    "share": 0.4652,
+    "meanGainRec": 4.0152,
+    "nbC05": 1.6353,
+    "nbC1": 1.4027
+   }
+  }
+ },
+ "subgroupsVal": {
+  "medical>=1": {
+   "n": 79,
+   "tau0": {
+    "share": 0.443,
+    "meanGainRec": 2.5971,
+    "nbC05": 0.9291,
+    "nbC1": 0.7076
+   },
+   "tau0.5": {
+    "share": 0.3418,
+    "meanGainRec": 3.2778,
+    "nbC05": 0.9494,
+    "nbC1": 0.7785
+   },
+   "tau1": {
+    "share": 0.3038,
+    "meanGainRec": 3.6042,
+    "nbC05": 0.943,
+    "nbC1": 0.7911
+   }
+  },
+  "senior>=60mo": {
+   "n": 84,
+   "tau0": {
+    "share": 0.5714,
+    "meanGainRec": 2.8625,
+    "nbC05": 1.35,
+    "nbC1": 1.0643
+   },
+   "tau0.5": {
+    "share": 0.5,
+    "meanGainRec": 3.2333,
+    "nbC05": 1.3667,
+    "nbC1": 1.1167
+   },
+   "tau1": {
+    "share": 0.4286,
+    "meanGainRec": 3.6306,
+    "nbC05": 1.3417,
+    "nbC1": 1.1274
+   }
+  },
+  "photoCount<=2": {
+   "n": 887,
+   "tau0": {
+    "share": 0.8805,
+    "meanGainRec": 4.5389,
+    "nbC05": 3.5563,
+    "nbC1": 3.116
+   },
+   "tau0.5": {
+    "share": 0.8343,
+    "meanGainRec": 4.7731,
+    "nbC05": 3.5649,
+    "nbC1": 3.1478
+   },
+   "tau1": {
+    "share": 0.7869,
+    "meanGainRec": 5.0122,
+    "nbC05": 3.5507,
+    "nbC1": 3.1573
+   }
+  },
+  "photoCount>=6": {
+   "n": 404,
+   "tau0": {
+    "share": 0.3243,
+    "meanGainRec": 0.4084,
+    "nbC05": -0.0297,
+    "nbC1": -0.1918
+   },
+   "tau0.5": {
+    "share": 0.0792,
+    "meanGainRec": 0.8281,
+    "nbC05": 0.026,
+    "nbC1": -0.0136
+   },
+   "tau1": {
+    "share": 0.0099,
+    "meanGainRec": 1.125,
+    "nbC05": 0.0062,
+    "nbC1": 0.0012
+   }
+  },
+  "cat": {
+   "n": 1066,
+   "tau0": {
+    "share": 0.6379,
+    "meanGainRec": 2.8385,
+    "nbC05": 1.4917,
+    "nbC1": 1.1728
+   },
+   "tau0.5": {
+    "share": 0.5159,
+    "meanGainRec": 3.442,
+    "nbC05": 1.5179,
+    "nbC1": 1.2599
+   },
+   "tau1": {
+    "share": 0.4015,
+    "meanGainRec": 4.1883,
+    "nbC05": 1.4809,
+    "nbC1": 1.2801
+   }
+  },
+  "dog": {
+   "n": 1183,
+   "tau0": {
+    "share": 0.6847,
+    "meanGainRec": 2.9001,
+    "nbC05": 1.6434,
+    "nbC1": 1.301
+   },
+   "tau0.5": {
+    "share": 0.5765,
+    "meanGainRec": 3.3921,
+    "nbC05": 1.6673,
+    "nbC1": 1.379
+   },
+   "tau1": {
+    "share": 0.4861,
+    "meanGainRec": 3.873,
+    "nbC05": 1.6395,
+    "nbC1": 1.3964
+   }
+  }
+ },
+ "subgroupsTest": {
+  "medical>=1": {
+   "n": 75,
+   "tau0": {
+    "share": 0.5467,
+    "meanGainRec": 2.5976,
+    "nbC05": 1.1467,
+    "nbC1": 0.8733
+   },
+   "tau0.5": {
+    "share": 0.5067,
+    "meanGainRec": 2.7868,
+    "nbC05": 1.1587,
+    "nbC1": 0.9053
+   },
+   "tau1": {
+    "share": 0.3333,
+    "meanGainRec": 3.8,
+    "nbC05": 1.1,
+    "nbC1": 0.9333
+   }
+  },
+  "senior>=60mo": {
+   "n": 87,
+   "tau0": {
+    "share": 0.5977,
+    "meanGainRec": 1.9,
+    "nbC05": 0.8368,
+    "nbC1": 0.5379
+   },
+   "tau0.5": {
+    "share": 0.4713,
+    "meanGainRec": 2.3195,
+    "nbC05": 0.8575,
+    "nbC1": 0.6218
+   },
+   "tau1": {
+    "share": 0.3103,
+    "meanGainRec": 3.0741,
+    "nbC05": 0.7989,
+    "nbC1": 0.6437
+   }
+  },
+  "photoCount<=2": {
+   "n": 906,
+   "tau0": {
+    "share": 0.8742,
+    "meanGainRec": 4.5045,
+    "nbC05": 3.5007,
+    "nbC1": 3.0636
+   },
+   "tau0.5": {
+    "share": 0.8289,
+    "meanGainRec": 4.7336,
+    "nbC05": 3.5093,
+    "nbC1": 3.0948
+   },
+   "tau1": {
+    "share": 0.7583,
+    "meanGainRec": 5.1001,
+    "nbC05": 3.4882,
+    "nbC1": 3.1091
+   }
+  },
+  "photoCount>=6": {
+   "n": 357,
+   "tau0": {
+    "share": 0.3165,
+    "meanGainRec": 0.4212,
+    "nbC05": -0.0249,
+    "nbC1": -0.1832
+   },
+   "tau0.5": {
+    "share": 0.0924,
+    "meanGainRec": 0.7697,
+    "nbC05": 0.0249,
+    "nbC1": -0.0213
+   },
+   "tau1": {
+    "share": 0.0028,
+    "meanGainRec": 1.1,
+    "nbC05": 0.0017,
+    "nbC1": 0.0003
+   }
+  },
+  "cat": {
+   "n": 1019,
+   "tau0": {
+    "share": 0.6614,
+    "meanGainRec": 2.7559,
+    "nbC05": 1.4921,
+    "nbC1": 1.1614
+   },
+   "tau0.5": {
+    "share": 0.5486,
+    "meanGainRec": 3.2648,
+    "nbC05": 1.5167,
+    "nbC1": 1.2424
+   },
+   "tau1": {
+    "share": 0.422,
+    "meanGainRec": 4.0037,
+    "nbC05": 1.4785,
+    "nbC1": 1.2675
+   }
+  },
+  "dog": {
+   "n": 1231,
+   "tau0": {
+    "share": 0.6645,
+    "meanGainRec": 2.9792,
+    "nbC05": 1.6474,
+    "nbC1": 1.3152
+   },
+   "tau0.5": {
+    "share": 0.5621,
+    "meanGainRec": 3.4666,
+    "nbC05": 1.6677,
+    "nbC1": 1.3866
+   },
+   "tau1": {
+    "share": 0.4452,
+    "meanGainRec": 4.1644,
+    "nbC05": 1.6313,
+    "nbC1": 1.4087
+   }
+  }
+ },
+ "perRescuer": {
+  "nRescuersHeldOut": 2395,
+  "nRescuersGe5": 123,
+  "shareZeroRecommended": 0.065,
+  "shareAllRecommended": 0.2602,
+  "medianRecommendShare": 0.6471,
+  "topDecileRescuerGainShare": 0.4565,
+  "meanNbC05PerRescuer": 1.0935,
+  "shareRescuersNbC05Negative": 0.0732
+ },
+ "eceRecommendedTau0": 0.0109,
+ "eceNotRecommendedTau0": 0.0323,
+ "marginalShareVal": 0.1732,
+ "marginalShareTest": 0.1615,
+ "shipRule": {
+  "candidates": [
+   {
+    "tau": 0.25,
+    "valNbDiff": 0.0185,
+    "testNbDiff": 0.0154
+   },
+   {
+    "tau": 0.5,
+    "valNbDiff": 0.025,
+    "testNbDiff": 0.0222
+   },
+   {
+    "tau": 1,
+    "valNbDiff": -0.0072,
+    "testNbDiff": -0.015
+   },
+   {
+    "tau": 1.5,
+    "valNbDiff": -0.0777,
+    "testNbDiff": -0.0824
+   },
+   {
+    "tau": 2,
+    "valNbDiff": -0.1623,
+    "testNbDiff": -0.1646
+   },
+   {
+    "tau": 3,
+    "valNbDiff": -0.3687,
+    "testNbDiff": -0.3647
+   }
+  ],
+  "bestTauByVal": {
+   "tau": 0.5,
+   "valNbDiff": 0.025,
+   "testNbDiff": 0.0222
+  },
+  "moveTau": false,
+  "marginalLabel": true
+ }
+}

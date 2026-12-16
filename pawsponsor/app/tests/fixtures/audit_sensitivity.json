@@ -1,0 +1,70 @@
+{
+  "sisir": 37,
+  "testN": 2250,
+  "appPathAuc": {
+    "val": {
+      "beforeMapping": 0.7031,
+      "exactMapping": 0.706,
+      "n": 2249
+    },
+    "test": {
+      "beforeMapping": 0.6942,
+      "exactMapping": 0.6969,
+      "n": 2250
+    }
+  },
+  "pythonFullAuc": 0.6945,
+  "bundleSensitivityPts": {
+    "zero": {
+      "mean": 1.894,
+      "median": 0.8,
+      "p90": 4.4,
+      "sharePositive": 0.6631
+    },
+    "half": {
+      "mean": 3.998,
+      "median": 2.9,
+      "p90": 6.5,
+      "sharePositive": 1
+    },
+    "full": {
+      "mean": 6.084,
+      "median": 5,
+      "p90": 8.7,
+      "sharePositive": 1
+    },
+    "supported": {
+      "mean": 1.894,
+      "median": 0.8,
+      "p90": 4.4,
+      "sharePositive": 0.6631
+    },
+    "prior": {
+      "mean": 4.19,
+      "median": 4.4,
+      "p90": 4.8,
+      "sharePositive": 1
+    },
+    "scale15": {
+      "mean": 8.157
+    }
+  },
+  "monotonicityViolations": 0,
+  "bundleShare": 1,
+  "healthInBundle": 0,
+  "rankingHeldOutNeutral": {
+    "spearmanConv": 1,
+    "maxAbsDiff": 0,
+    "note": "photoQuality=5 neutral on all starter rows; prior term zero by construction"
+  },
+  "rankingSyntheticQ": {
+    "label": "synthetic photoQuality 2-9 hash-assigned, NOT measured",
+    "spearmanConv": 0.9909,
+    "spearmanUrg": 0.9861,
+    "spearmanRank": 0.9944,
+    "topDecileOverlapConv": 0.8622,
+    "topDecileOverlapRank": 0.9156,
+    "aucConvFullPriorSynthQ": 0.6948,
+    "aucConvZeroPriorSynthQ": 0.6969
+  }
+}

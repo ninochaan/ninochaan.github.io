@@ -1,0 +1,186 @@
+1
+00:00:00,000 --> 00:00:07,139
+Batu is a senior dog. He has
+waited 640 days. A Donate
+
+2
+00:00:07,139 --> 00:00:11,304
+button will not save him.
+Ranking will.
+
+3
+00:00:11,304 --> 00:00:20,724
+This is PawSponsor. I type in a
+brand-new animal, add her photo,
+
+4
+00:00:20,724 --> 00:00:30,144
+and its quality is measured from
+the pixels. No login. No
+loading.
+
+5
+00:00:30,144 --> 00:00:40,641
+Three numbers: conversion,
+urgency, campaign rank, each
+with a ninety-percent interval,
+not
+
+6
+00:00:40,641 --> 00:00:42,390
+fake precision.
+
+7
+00:00:42,390 --> 00:00:45,452
+Below, the priced fixes,
+headlining the starter-measured
+gain, with the photo-quality
+prior
+
+8
+00:00:45,452 --> 00:00:48,513
+shown as a sensitivity range,
+zero to full. And a supply
+check:
+
+9
+00:00:48,513 --> 00:00:51,575
+the same animal as a common
+breed reads eleven to thirteen
+points
+
+10
+00:00:51,575 --> 00:00:54,636
+lower. The shelf is crowded.
+That is context, not the
+animal's fault.
+
+11
+00:00:54,636 --> 00:00:59,481
+Money next. Every amount says
+how many days of care it buys.
+
+12
+00:00:59,481 --> 00:01:04,325
+No dark patterns. I pledge, then
+I try the same pledge again,
+
+13
+00:01:04,325 --> 00:01:05,940
+and it is blocked.
+
+14
+00:01:05,940 --> 00:01:12,106
+The shelter keeps the money
+through its own payment
+provider, and gets
+
+15
+00:01:12,106 --> 00:01:17,244
+a statement that reconciles
+every ringgit. We never hold it.
+
+16
+00:01:17,244 --> 00:01:23,027
+A donor with 100 ringgit a month
+does not have to bet
+
+17
+00:01:23,027 --> 00:01:28,811
+it all on one kitten. The
+splitter spreads it across the
+animals
+
+18
+00:01:28,811 --> 00:01:34,594
+who need it most. In simulation,
+urgent-weighted coverage is
+0.46, against 0.17
+
+19
+00:01:34,594 --> 00:01:37,968
+for putting everything on the
+cutest profile.
+
+20
+00:01:37,968 --> 00:01:41,293
+Shelters do not type one by one.
+Paste a spreadsheet, the board
+
+21
+00:01:41,293 --> 00:01:44,617
+fills, bad rows are reported by
+line, and the board rotates
+daily
+
+22
+00:01:44,617 --> 00:01:47,388
+so urgent animals beyond the
+first ten still get seen.
+
+23
+00:01:47,388 --> 00:01:53,668
+Outside the training data, the
+app says so: Batu's 640 days
+gets
+
+24
+00:01:53,668 --> 00:01:56,808
+an honesty flag, not fake
+precision.
+
+25
+00:01:56,808 --> 00:02:00,148
+Behind it, an ordinal model
+refit on the Kaggle starter
+data. Held-out
+
+26
+00:02:00,148 --> 00:02:03,488
+AUC nought point six nine six
+full profile, nought point six
+four
+
+27
+00:02:03,488 --> 00:02:06,827
+four bare form; rescuer-group
+validation reads about nought
+point zero one lower
+
+28
+00:02:06,827 --> 00:02:09,054
+for a new shelter, stated in the
+app.
+
+29
+00:02:09,054 --> 00:02:17,698
+Medical cases are the weakest
+read: guardrail banner with
+confidence interval, guaranteed
+
+30
+00:02:17,698 --> 00:02:21,300
+board slot, unranked review
+lane.
+
+31
+00:02:21,300 --> 00:02:26,799
+The whole demo is eighty
+kilobytes gzipped, runs on the
+phone, and
+
+32
+00:02:26,799 --> 00:02:32,298
+costs about zero ringgit per
+thousand visitors. Batu does not
+need pity.
+
+33
+00:02:32,298 --> 00:02:37,798
+He needs to be seen first,
+priced honestly, and shared.
+That is
+
+34
+00:02:37,798 --> 00:02:38,256
+PawSponsor.

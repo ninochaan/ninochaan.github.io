@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawSponsor — turn a shelter profile into a sponsorship campaign</title>
+<meta name="description" content="Client-side demo: score a shelter animal, suggest a sponsorship amount, generate a share card, and record a pledge. No paid APIs, no PetFinder data.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="paw" aria-hidden="true"></span>PawSponsor</div>
+  <p class="tag">A shelter profile goes in. A ranked sponsorship campaign comes out — scored on this phone, for about RM0 per visitor.</p>
+  <p class="demo-note">Demo animals are synthetic; the model is refit on Kaggle starter data. No live PetFinder data, no real payment is taken here.</p>
+</header>
+
+<main>
+  <section aria-labelledby="add-h">
+    <h2 id="add-h">1 · Add a new animal</h2>
+    <form id="animal-form" novalidate>
+      <label>Name <input name="name" required maxlength="40" placeholder="e.g. Mochi" autocomplete="off"></label>
+      <div class="row">
+        <label>Species
+          <select name="species"><option value="dog">Dog</option><option value="cat">Cat</option><option value="other">Other</option></select>
+        </label>
+        <label>Size
+          <select name="size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option><option value="unknown">Unknown</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Age (months) <input name="ageMonths" type="number" inputmode="numeric" min="0" max="360" value="8" required></label>
+        <label>Days waiting <input name="daysWaiting" type="number" inputmode="numeric" min="0" max="3650" value="120" required></label>
+      </div>
+      <div class="row">
+        <label>Care cost / month (RM) <input name="monthlyCost" type="number" inputmode="numeric" min="1" max="100000" value="180" required></label>
+        <label>Medical need
+          <select name="medical">
+            <option value="0">None</option><option value="1">Minor</option>
+            <option value="2" selected>Ongoing treatment</option><option value="3">Urgent / surgery</option>
+          </select>
+        </label>
+      </div>
+      <label>Photo quality <span id="photo-val">7/10</span>
+        <input name="photoQuality" type="range" min="0" max="10" step="1" value="7">
+      </label>
+      <label>Photo (optional, stays on this device — quality is measured from the pixels, on-device)
+        <input name="photo" type="file" accept="image/*">
+      </label>
+      <p class="explain" id="photo-estimate" role="status" hidden></p>
+      <label>Shelter <input name="shelter" maxlength="60" placeholder="e.g. Happy Paws Shelter, Penang" autocomplete="off"></label>
+      <label>Story <textarea name="story" rows="3" maxlength="400" placeholder="One habit, one favourite spot, what the money pays for…"></textarea></label>
+      <div class="row">
+        <label>Breed (sharpens the score most) <input name="breed" list="breed-list" maxlength="60" placeholder="Start typing…" autocomplete="off"><datalist id="breed-list"></datalist></label>
+        <label>State
+          <select name="state"><option value="">Not stated</option></select>
+        </label>
+      </div>
+      <details>
+        <summary>More profile detail (optional — sharpens the score)</summary>
+        <div class="row">
+          <label>Gender
+            <select name="gender"><option value="">Not stated</option><option value="female">Female</option><option value="male">Male</option><option value="mixed">Mixed litter</option><option value="unknown">Unknown</option></select>
+          </label>
+          <label>Fur length
+            <select name="furLength"><option value="">Not stated</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option><option value="unknown">Unknown</option></select>
+          </label>
+        </div>
+        <div class="row">
+          <label>Animals in this listing <input name="quantity" type="number" inputmode="numeric" min="1" max="20" placeholder="1"></label>
+          <label>Adoption fee (RM) <input name="adoptionFee" type="number" inputmode="numeric" min="0" max="100000" placeholder="0 = free"></label>
+        </div>
+        <div class="row">
+          <label>Vaccinated
+            <select name="vaccinated"><option value="">Not stated</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option></select>
+          </label>
+          <label>Sterilized
+            <select name="sterilized"><option value="">Not stated</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option></select>
+          </label>
+          <label>Dewormed
+            <select name="dewormed"><option value="">Not stated</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option></select>
+          </label>
+        </div>
+        <p class="explain">Health status is tri-state because the starter data records unknown as its own category: "unknown" scores as unknown, "not stated" scores at the population average, and neither is read as "no".</p>
+        <label><input type="checkbox" name="hasVideo"> Listing has a video</label>
+        <p class="explain">Breed/state use the starter data's own adoption rates (smoothed, train-only). Blank fields score at the population average — nothing is invented for your animal.</p>
+      </details>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <button type="submit" class="primary">Score this animal</button>
+      <button type="button" id="sample-btn" class="ghost">Fill a sample instead</button>
+    </form>
+  </section>
+
+  <section id="result" aria-labelledby="result-h" hidden>
+    <h2 id="result-h">2 · Campaign for <span id="r-name"></span></h2>
+    <div class="scores">
+      <div class="score"><strong id="r-rank">–</strong><span>campaign rank</span></div>
+      <div class="score"><strong id="r-conversion">–</strong><span>likely to convert</span></div>
+      <div class="score urgent"><strong id="r-urgency">–</strong><span>urgency</span></div>
+    </div>
+    <p class="explain">Scores come from the model refit on the Kaggle starter data (14,993 listings; held-out AUC 0.695 for adoption within 30 days with a full profile (ordinal model on all five adoption-speed levels, 64 features incl. breed/state starter rates and listing-supply frequency — a common breed faces more competing listings, a larger state market helps; binary v0.3 was 0.663, v0.2 0.607) — real, modest, and stated plainly; wait/photo-quality/cost effects starter cannot identify keep documented priors, and the model routes by what you actually stated — a bare form gets a bare-features model, breed/state-only gets its own pattern model, optional fields present gets the full model (measured held-out AUC: bare 0.644, breed/state-only 0.679, full profile 0.695; scoring a bare form with the full model at population averages was 0.601 — breed/state still sit above the fold because they carry most of the remaining gap). Medical cases are the weakest measured read (starter medical subgroup test AUC 0.575, n=75, serious cases n=34 of 14,993): their conversion number is recalibrated on validation medical cases, flagged in the result, and ongoing/urgent animals are surfaced by urgency plus an unranked review lane below the board, not by conversion rank). The board reserves 30% of slots for the most urgent animals and fills the rest by conversion, so overlooked seniors surface without burying the animals most likely to fund the shelter.</p>
+    <p class="explain" id="r-interval" role="note"></p>
+    <p class="error" id="r-ood" role="note" hidden></p>
+    <p class="error" id="r-medical" role="note" hidden></p>
+    <h3>Supply check: common breed, crowded shelf</h3>
+    <p class="explain" id="r-supply" role="note"></p>
+    <h3>Why this score</h3>
+    <ul id="r-factors" class="factors"></ul>
+    <h3>Make it stronger</h3>
+    <ul id="r-tips" class="tips"></ul>
+    <p class="explain" id="r-bundle" role="note"></p>
+
+    <h3>Monthly funding goal</h3>
+    <div id="goal"></div>
+    <h3>Suggested sponsorship</h3>
+    <div id="r-amounts" class="amounts" role="radiogroup" aria-label="Suggested amounts"></div>
+
+    <h3>Share card</h3>
+    <canvas id="card" width="1080" height="1350" aria-label="Share card preview"></canvas>
+    <div class="row">
+      <button type="button" id="download-card" class="primary">Download card (PNG)</button>
+      <button type="button" id="share-card" class="ghost">Share…</button>
+    </div>
+  </section>
+
+  <section id="pledge" aria-labelledby="pledge-h" hidden>
+    <h2 id="pledge-h">3 · Pledge for <span id="p-name"></span></h2>
+    <p class="explain">A pledge records intent. In production the shelter's own payment provider collects the money — PawSponsor never holds funds. This demo stores pledges only in your browser.</p>
+    <form id="pledge-form" novalidate>
+      <label>Your name <input name="pname" required maxlength="60" autocomplete="name"></label>
+      <label>Email <input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com"></label>
+      <div class="row">
+        <label>Amount (RM) <input name="amount" type="number" inputmode="numeric" min="5" max="5000" required></label>
+        <label>Frequency
+          <select name="frequency"><option value="once">One time</option><option value="monthly">Monthly</option></select>
+        </label>
+      </div>
+      <label class="hp" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="error" id="pledge-error" role="alert" hidden></p>
+      <button type="submit" class="primary" id="pledge-submit">Review pledge</button>
+    </form>
+    <div id="pledge-confirm" hidden>
+      <p id="pledge-summary"></p>
+      <div class="row">
+        <button type="button" id="pledge-yes" class="primary">Confirm pledge</button>
+        <button type="button" id="pledge-no" class="ghost">Back</button>
+      </div>
+    </div>
+    <p id="pledge-done" class="done" role="status" hidden></p>
+    <h3>Your pledges on this device</h3>
+    <ul id="my-pledges" class="pledges"></ul>
+  </section>
+
+  <section aria-labelledby="statement-h">
+    <h2 id="statement-h">Shelter statement — reconcile the payout</h2>
+    <p class="explain">The shelter treasurer's view: every active pledge grouped by animal, one-time and monthly kept separate, with the pledge codes behind each row. Enter your own payment provider's fee and the net that should land in the shelter account is stated to the sen — check it against the provider payout, line by line. PawSponsor takes no cut and holds no money.</p>
+    <label>Your provider fee (%) <input id="fee-pct" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="0"></label>
+    <ul id="statement-out" class="pledges"></ul>
+    <button type="button" id="statement-export" class="ghost">Download statement (CSV)</button>
+  </section>
+
+  <section aria-labelledby="shelter-h">
+    <h2 id="shelter-h">Shelter bulk import</h2>
+    <p class="explain">Shelters keep lists, not one-animal forms. Paste CSV (header + rows, up to 50) and the whole list joins the ranked board. Bad rows are named by line; good rows still import. Nothing leaves this device.</p>
+    <label>Animals CSV
+      <textarea id="csv-input" rows="5" placeholder="name,species,size,ageMonths,daysWaiting,monthlyCost,medical,photoQuality,shelter,story"></textarea>
+    </label>
+    <p class="error" id="csv-msg" role="status" hidden></p>
+    <button type="button" id="csv-import" class="primary">Import to board</button>
+    <button type="button" id="csv-sample" class="ghost">Fill sample CSV</button>
+    <button type="button" id="csv-export" class="ghost">Download ranked board (CSV)</button>
+  </section>
+
+  <section aria-labelledby="budget-h">
+    <h2 id="budget-h">Split a monthly budget</h2>
+    <p class="explain">One budget, up to three animals: the splitter fills remaining funding gaps by urgency with diminishing returns, and seeds the most urgent ongoing/urgent medical animal first (measured before: 0% of split money reached medical animals), so a senior or medical animal nobody clicks still gets covered instead of one cute kitten taking everything.</p>
+    <label>Monthly budget (RM) <input id="budget-amt" type="number" inputmode="numeric" min="5" max="5000" value="100"></label>
+    <button type="button" id="budget-go" class="primary">Split RM100 across the board</button>
+    <ul id="budget-out" class="pledges"></ul>
+  </section>
+
+  <section aria-labelledby="board-h">
+    <h2 id="board-h">Today's campaign board</h2>
+    <p class="explain">Ten slots a day in quota order — urgent-reserved slots (one guaranteed to an ongoing/urgent medical animal when one is waiting) interleaved with conversion slots, not upload order, not cuteness alone. The board rotates daily, least-shown animals first, so an urgent animal outside today's top ten still gets seen this week instead of the same ten animals monopolising every day.</p>
+    <p class="explain" id="board-note" role="status"></p>
+    <ol id="board" class="board"></ol>
+    <h3>Medical review lane — unranked</h3>
+    <p class="explain">Ongoing/urgent medical animals not on today's board, longest waiting first. They are not ranked by conversion: that is exactly where the model reads weakest, so a shelter reviewer sees them here instead of them being buried by a score the data cannot support.</p>
+    <ul id="review-lane" class="pledges"></ul>
+    <button type="button" id="board-next-day" class="primary">Next day → rotate the board</button>
+    <button type="button" id="demo-shelter" class="ghost">Load a 24-animal demo shelter (synthetic)</button>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How the money would flow</h2>
+    <ol class="flow">
+      <li>Shelter adds an animal; the model scores it on-device.</li>
+      <li>Sponsors pledge here, then pay through the shelter's own payment provider.</li>
+      <li>Funds land with the shelter; PawSponsor takes no cut of donations and holds no money.</li>
+      <li>Static hosting + client-side scoring: the whole demo is ~238 KB uncompressed (~80 KB gzipped, incl. the 62-feature model + breed/state tables), no API calls — running cost rounds to RM0 per 1,000 visitors, so nearly every ringgit pledged reaches the shelter.</li>
+    </ol>
+  </section>
+</main>
+<footer>PawSponsor demo · synthetic demo animals, starter-refit model · scoring runs locally in your browser</footer>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+{
+ "sisir": 44,
+ "policies": {
+  "val": {
+   "A": {
+    "share": 0.6625,
+    "nRec": 1490,
+    "meanGainRec": 2.872,
+    "nb": {
+     "0": 1.9028,
+     "0.25": 1.7371,
+     "0.5": 1.5715,
+     "1": 1.2402
+    }
+   },
+   "B": {
+    "share": 0.6185,
+    "nRec": 1391,
+    "meanGainRec": 3.057,
+    "nb": {
+     "0": 1.8908,
+     "0.25": 1.7361,
+     "0.5": 1.5815,
+     "1": 1.2723
+    }
+   },
+   "C": {
+    "share": 0.5478,
+    "nRec": 1232,
+    "meanGainRec": 3.4144,
+    "nb": {
+     "0": 1.8704,
+     "0.25": 1.7334,
+     "0.5": 1.5965,
+     "1": 1.3226
+    }
+   },
+   "suppressed": {
+    "B_n": 99,
+    "B_shareOfBaseRec": 0.0664,
+    "B_meanGain": 0.2727,
+    "C_n": 258,
+    "C_shareOfBaseRec": 0.1732,
+    "C_meanGain": 0.2822
+   },
+   "subgroups": {
+    "medical>=1": {
+     "n": 79,
+     "shareA": 0.443,
+     "shareB": 0.4304
+    },
+    "senior>=60mo": {
+     "n": 84,
+     "shareA": 0.5714,
+     "shareB": 0.5595
+    },
+    "photoCount>=6": {
+     "n": 404,
+     "shareA": 0.3243,
+     "shareB": 0.0792
+    }
+   },
+   "effortAdjusted": {
+    "0.25": {
+     "shareOfRecNetNonPositive": 0.0792,
+     "n": 118,
+     "ofWhichPhotoGe6": 51,
+     "meanNetPtsRec": 2.622
+    },
+    "0.5": {
+     "shareOfRecNetNonPositive": 0.1732,
+     "n": 258,
+     "ofWhichPhotoGe6": 99,
+     "meanNetPtsRec": 2.372
+    }
+   }
+  },
+  "test": {
+   "A": {
+    "share": 0.6631,
+    "nRec": 1492,
+    "meanGainRec": 2.8784,
+    "nb": {
+     "0": 1.9087,
+     "0.25": 1.7429,
+     "0.5": 1.5771,
+     "1": 1.2456
+    }
+   },
+   "B": {
+    "share": 0.6276,
+    "nRec": 1412,
+    "meanGainRec": 3.0257,
+    "nb": {
+     "0": 1.8988,
+     "0.25": 1.7419,
+     "0.5": 1.585,
+     "1": 1.2712
+    }
+   },
+   "C": {
+    "share": 0.556,
+    "nRec": 1251,
+    "meanGainRec": 3.3764,
+    "nb": {
+     "0": 1.8773,
+     "0.25": 1.7383,
+     "0.5": 1.5993,
+     "1": 1.3213
+    }
+   },
+   "suppressed": {
+    "B_n": 80,
+    "B_shareOfBaseRec": 0.0536,
+    "B_meanGain": 0.2775,
+    "C_n": 241,
+    "C_shareOfBaseRec": 0.1615,
+    "C_meanGain": 0.2929
+   },
+   "subgroups": {
+    "medical>=1": {
+     "n": 75,
+     "shareA": 0.5467,
+     "shareB": 0.52
+    },
+    "senior>=60mo": {
+     "n": 87,
+     "shareA": 0.5977,
+     "shareB": 0.5977
+    },
+    "photoCount>=6": {
+     "n": 357,
+     "shareA": 0.3165,
+     "shareB": 0.0924
+    }
+   },
+   "effortAdjusted": {
+    "0.25": {
+     "shareOfRecNetNonPositive": 0.0677,
+     "n": 101,
+     "ofWhichPhotoGe6": 35,
+     "meanNetPtsRec": 2.6284
+    },
+    "0.5": {
+     "shareOfRecNetNonPositive": 0.1615,
+     "n": 241,
+     "ofWhichPhotoGe6": 80,
+     "meanNetPtsRec": 2.3784
+    }
+   }
+  },
+  "all": {
+   "A": {
+    "share": 0.6628,
+    "nRec": 2982,
+    "meanGainRec": 2.8752,
+    "nb": {
+     "0": 1.9057,
+     "0.25": 1.74,
+     "0.5": 1.5743,
+     "1": 1.2429
+    }
+   },
+   "B": {
+    "share": 0.623,
+    "nRec": 2803,
+    "meanGainRec": 3.0412,
+    "nb": {
+     "0": 1.8948,
+     "0.25": 1.739,
+     "0.5": 1.5833,
+     "1": 1.2717
+    }
+   },
+   "C": {
+    "share": 0.5519,
+    "nRec": 2483,
+    "meanGainRec": 3.3952,
+    "nb": {
+     "0": 1.8738,
+     "0.25": 1.7359,
+     "0.5": 1.5979,
+     "1": 1.3219
+    }
+   },
+   "suppressed": {
+    "B_n": 179,
+    "B_shareOfBaseRec": 0.06,
+    "B_meanGain": 0.2749,
+    "C_n": 499,
+    "C_shareOfBaseRec": 0.1673,
+    "C_meanGain": 0.2874
+   },
+   "subgroups": {
+    "medical>=1": {
+     "n": 154,
+     "shareA": 0.4935,
+     "shareB": 0.474
+    },
+    "senior>=60mo": {
+     "n": 171,
+     "shareA": 0.5848,
+     "shareB": 0.5789
+    },
+    "photoCount>=6": {
+     "n": 761,
+     "shareA": 0.3206,
+     "shareB": 0.0854
+    }
+   },
+   "effortAdjusted": {
+    "0.25": {
+     "shareOfRecNetNonPositive": 0.0734,
+     "n": 219,
+     "ofWhichPhotoGe6": 86,
+     "meanNetPtsRec": 2.6252
+    },
+    "0.5": {
+     "shareOfRecNetNonPositive": 0.1673,
+     "n": 499,
+     "ofWhichPhotoGe6": 179,
+     "meanNetPtsRec": 2.3752
+    }
+   }
+  }
+ },
+ "shipRule": {
+  "checks": {
+   "val": {
+    "nbC05GainB": 0.01,
+    "nbC025LossB": 0.001,
+    "nbC05GainC": 0.025,
+    "nbC025LossC": 0.0037,
+    "medicalShareDropPp": 1.26,
+    "seniorShareDropPp": 1.19,
+    "suppressedShareOfBaseRec": 0.0664,
+    "pass": true
+   },
+   "test": {
+    "nbC05GainB": 0.0079,
+    "nbC025LossB": 0.001,
+    "nbC05GainC": 0.0222,
+    "nbC025LossC": 0.0046,
+    "medicalShareDropPp": 2.67,
+    "seniorShareDropPp": 0.0,
+    "suppressedShareOfBaseRec": 0.0536,
+    "pass": false
+   }
+  },
+  "shipB": false
+ }
+}

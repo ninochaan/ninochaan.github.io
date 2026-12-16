@@ -1,0 +1,428 @@
+{
+ "sisir": 45,
+ "policies": {
+  "val": {
+   "A": {
+    "share": 0.6625,
+    "nRec": 1490,
+    "nb": {
+     "0.25": 1.7371,
+     "0.5": 1.5715
+    },
+    "deniedVsA": 0,
+    "deniedShareOfBaseRec": 0.0,
+    "deniedMeanZp": null,
+    "medicalShare": 0.443,
+    "nMedical": 79,
+    "seniorShare": 0.5714,
+    "nSenior": 84
+   },
+   "B": {
+    "share": 0.6265,
+    "nRec": 1409,
+    "nb": {
+     "0.25": 1.6476,
+     "0.5": 1.491
+    },
+    "deniedVsA": 81,
+    "deniedShareOfBaseRec": 0.0544,
+    "deniedMeanZp": 2.7358,
+    "medicalShare": 0.0,
+    "nMedical": 79,
+    "seniorShare": 0.0,
+    "nSenior": 84,
+    "nbDiffVsA": {
+     "0.25": -0.0895,
+     "0.5": -0.0805
+    },
+    "medicalDropPp": 44.3,
+    "seniorDropPp": 57.14
+   },
+   "C": {
+    "share": 0.5478,
+    "nRec": 1232,
+    "nb": {
+     "0.25": 1.7334,
+     "0.5": 1.5965
+    },
+    "deniedVsA": 258,
+    "deniedShareOfBaseRec": 0.1732,
+    "deniedMeanZp": 0.2822,
+    "medicalShare": 0.3418,
+    "nMedical": 79,
+    "seniorShare": 0.5,
+    "nSenior": 84,
+    "nbDiffVsA": {
+     "0.25": -0.0037,
+     "0.5": 0.025
+    },
+    "medicalDropPp": 10.12,
+    "seniorDropPp": 7.14
+   },
+   "D": {
+    "share": 0.6185,
+    "nRec": 1391,
+    "nb": {
+     "0.25": 1.7361,
+     "0.5": 1.5815
+    },
+    "deniedVsA": 99,
+    "deniedShareOfBaseRec": 0.0664,
+    "deniedMeanZp": 0.2727,
+    "medicalShare": 0.4304,
+    "nMedical": 79,
+    "seniorShare": 0.5595,
+    "nSenior": 84,
+    "nbDiffVsA": {
+     "0.25": -0.001,
+     "0.5": 0.01
+    },
+    "medicalDropPp": 1.26,
+    "seniorDropPp": 1.19
+   },
+   "E": {
+    "share": 0.6194,
+    "nRec": 1393,
+    "nb": {
+     "0.25": 1.736,
+     "0.5": 1.5811
+    },
+    "deniedVsA": 97,
+    "deniedShareOfBaseRec": 0.0651,
+    "deniedMeanZp": 0.2763,
+    "medicalShare": 0.443,
+    "nMedical": 79,
+    "seniorShare": 0.5714,
+    "nSenior": 84,
+    "nbDiffVsA": {
+     "0.25": -0.0011,
+     "0.5": 0.0096
+    },
+    "medicalDropPp": 0.0,
+    "seniorDropPp": 0.0
+   }
+  },
+  "test": {
+   "A": {
+    "share": 0.6631,
+    "nRec": 1492,
+    "nb": {
+     "0.25": 1.7429,
+     "0.5": 1.5771
+    },
+    "deniedVsA": 0,
+    "deniedShareOfBaseRec": 0.0,
+    "deniedMeanZp": null,
+    "medicalShare": 0.5467,
+    "nMedical": 75,
+    "seniorShare": 0.5977,
+    "nSenior": 87
+   },
+   "B": {
+    "share": 0.6249,
+    "nRec": 1406,
+    "nb": {
+     "0.25": 1.6684,
+     "0.5": 1.5122
+    },
+    "deniedVsA": 86,
+    "deniedShareOfBaseRec": 0.0576,
+    "deniedMeanZp": 2.1988,
+    "medicalShare": 0.0,
+    "nMedical": 75,
+    "seniorShare": 0.0,
+    "nSenior": 87,
+    "nbDiffVsA": {
+     "0.25": -0.0745,
+     "0.5": -0.0649
+    },
+    "medicalDropPp": 54.67,
+    "seniorDropPp": 59.77
+   },
+   "C": {
+    "share": 0.556,
+    "nRec": 1251,
+    "nb": {
+     "0.25": 1.7383,
+     "0.5": 1.5993
+    },
+    "deniedVsA": 241,
+    "deniedShareOfBaseRec": 0.1615,
+    "deniedMeanZp": 0.2929,
+    "medicalShare": 0.5067,
+    "nMedical": 75,
+    "seniorShare": 0.4713,
+    "nSenior": 87,
+    "nbDiffVsA": {
+     "0.25": -0.0046,
+     "0.5": 0.0222
+    },
+    "medicalDropPp": 4.0,
+    "seniorDropPp": 12.64
+   },
+   "D": {
+    "share": 0.6276,
+    "nRec": 1412,
+    "nb": {
+     "0.25": 1.7419,
+     "0.5": 1.585
+    },
+    "deniedVsA": 80,
+    "deniedShareOfBaseRec": 0.0536,
+    "deniedMeanZp": 0.2775,
+    "medicalShare": 0.52,
+    "nMedical": 75,
+    "seniorShare": 0.5977,
+    "nSenior": 87,
+    "nbDiffVsA": {
+     "0.25": -0.001,
+     "0.5": 0.0079
+    },
+    "medicalDropPp": 2.67,
+    "seniorDropPp": 0.0
+   },
+   "E": {
+    "share": 0.6284,
+    "nRec": 1414,
+    "nb": {
+     "0.25": 1.7418,
+     "0.5": 1.5847
+    },
+    "deniedVsA": 78,
+    "deniedShareOfBaseRec": 0.0523,
+    "deniedMeanZp": 0.2821,
+    "medicalShare": 0.5467,
+    "nMedical": 75,
+    "seniorShare": 0.5977,
+    "nSenior": 87,
+    "nbDiffVsA": {
+     "0.25": -0.0011,
+     "0.5": 0.0076
+    },
+    "medicalDropPp": 0.0,
+    "seniorDropPp": 0.0
+   }
+  },
+  "all": {
+   "A": {
+    "share": 0.6628,
+    "nRec": 2982,
+    "nb": {
+     "0.25": 1.74,
+     "0.5": 1.5743
+    },
+    "deniedVsA": 0,
+    "deniedShareOfBaseRec": 0.0,
+    "deniedMeanZp": null,
+    "medicalShare": 0.4935,
+    "nMedical": 154,
+    "seniorShare": 0.5848,
+    "nSenior": 171
+   },
+   "B": {
+    "share": 0.6257,
+    "nRec": 2815,
+    "nb": {
+     "0.25": 1.658,
+     "0.5": 1.5016
+    },
+    "deniedVsA": 167,
+    "deniedShareOfBaseRec": 0.056,
+    "deniedMeanZp": 2.4593,
+    "medicalShare": 0.0,
+    "nMedical": 154,
+    "seniorShare": 0.0,
+    "nSenior": 171,
+    "nbDiffVsA": {
+     "0.25": -0.082,
+     "0.5": -0.0727
+    },
+    "medicalDropPp": 49.35,
+    "seniorDropPp": 58.48
+   },
+   "C": {
+    "share": 0.5519,
+    "nRec": 2483,
+    "nb": {
+     "0.25": 1.7359,
+     "0.5": 1.5979
+    },
+    "deniedVsA": 499,
+    "deniedShareOfBaseRec": 0.1673,
+    "deniedMeanZp": 0.2874,
+    "medicalShare": 0.4221,
+    "nMedical": 154,
+    "seniorShare": 0.4854,
+    "nSenior": 171,
+    "nbDiffVsA": {
+     "0.25": -0.0041,
+     "0.5": 0.0236
+    },
+    "medicalDropPp": 7.14,
+    "seniorDropPp": 9.94
+   },
+   "D": {
+    "share": 0.623,
+    "nRec": 2803,
+    "nb": {
+     "0.25": 1.739,
+     "0.5": 1.5833
+    },
+    "deniedVsA": 179,
+    "deniedShareOfBaseRec": 0.06,
+    "deniedMeanZp": 0.2749,
+    "medicalShare": 0.474,
+    "nMedical": 154,
+    "seniorShare": 0.5789,
+    "nSenior": 171,
+    "nbDiffVsA": {
+     "0.25": -0.001,
+     "0.5": 0.009
+    },
+    "medicalDropPp": 1.95,
+    "seniorDropPp": 0.59
+   },
+   "E": {
+    "share": 0.6239,
+    "nRec": 2807,
+    "nb": {
+     "0.25": 1.7389,
+     "0.5": 1.5829
+    },
+    "deniedVsA": 175,
+    "deniedShareOfBaseRec": 0.0587,
+    "deniedMeanZp": 0.2789,
+    "medicalShare": 0.4935,
+    "nMedical": 154,
+    "seniorShare": 0.5848,
+    "nSenior": 171,
+    "nbDiffVsA": {
+     "0.25": -0.0011,
+     "0.5": 0.0086
+    },
+    "medicalDropPp": 0.0,
+    "seniorDropPp": 0.0
+   }
+  }
+ },
+ "pairedClusterBootstrap": {
+  "nClusters": 2395,
+  "B": 10000,
+  "seed": 45,
+  "nbDiffCi95": {
+   "B": {
+    "0.25": [
+     -0.1097,
+     -0.0592
+    ],
+    "0.5": [
+     -0.0997,
+     -0.0508
+    ]
+   },
+   "C": {
+    "0.25": [
+     -0.0055,
+     -0.0028
+    ],
+    "0.5": [
+     0.0208,
+     0.0264
+    ]
+   },
+   "D": {
+    "0.25": [
+     -0.0017,
+     -0.0003
+    ],
+    "0.5": [
+     0.0072,
+     0.0108
+    ]
+   },
+   "E": {
+    "0.25": [
+     -0.0018,
+     -0.0005
+    ],
+    "0.5": [
+     0.0069,
+     0.0104
+    ]
+   }
+  },
+  "shareDropPpCi95": {
+   "B": {
+    "medical": [
+     41.54,
+     57.4
+    ],
+    "senior": [
+     50.82,
+     66.27
+    ]
+   },
+   "C": {
+    "medical": [
+     3.38,
+     11.43
+    ],
+    "senior": [
+     5.77,
+     14.36
+    ]
+   },
+   "D": {
+    "medical": [
+     0.0,
+     4.43
+    ],
+    "senior": [
+     0.0,
+     1.98
+    ]
+   },
+   "E": {
+    "medical": [
+     0.0,
+     0.0
+    ],
+    "senior": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "reproduction": {
+  "B_denied_167": true,
+  "B_deniedMeanZp_2.4593": true,
+  "D_suppressed_179": true,
+  "C_nbC05DiffPooled": 0.0236,
+  "D_nbC05DiffPooled": 0.009
+ },
+ "shipRuleE": {
+  "checks": {
+   "val": {
+    "nbC05GainE": 0.0096,
+    "nbC025LossE": 0.0011,
+    "medicalDropPp": 0.0,
+    "seniorDropPp": 0.0,
+    "suppressedShareOfBaseRec": 0.0651,
+    "retainsShareOfDGain": 0.96,
+    "pass": true
+   },
+   "test": {
+    "nbC05GainE": 0.0076,
+    "nbC025LossE": 0.0011,
+    "medicalDropPp": 0.0,
+    "seniorDropPp": 0.0,
+    "suppressedShareOfBaseRec": 0.0523,
+    "retainsShareOfDGain": 0.962,
+    "pass": true
+   }
+  },
+  "pooledNbC025LossCi95Upper": 0.0018,
+  "shipE": true
+ }
+}

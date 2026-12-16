@@ -1,0 +1,111 @@
+{
+  "model": "paw-sponsor-logreg",
+  "version": "0.1.0-synthetic",
+  "trained_on": "SYNTHETIC documented dataset (starter dataset not yet accessible). Refit before any real claim.",
+  "n_train_total": 4000,
+  "seed": 42,
+  "features": [
+    "age_log",
+    "young",
+    "senior",
+    "wait_log",
+    "photo_quality_n",
+    "photo_count_n",
+    "story_n",
+    "medical_n",
+    "cost_log",
+    "breed_popularity",
+    "shelter_pressure",
+    "sterilized",
+    "vaccinated",
+    "special_needs",
+    "mixed_breed",
+    "species_cat",
+    "species_other",
+    "size_medium",
+    "size_large"
+  ],
+  "transforms": {
+    "age_log": "log1p(age_months)/log1p(240)",
+    "young": "age<=6 ? 1 : age<=12 ? 0.55 : 0",
+    "senior": "age>=96 ? 1 : age>=72 ? 0.5 : 0",
+    "wait_log": "log1p(days_waiting)/log1p(730)",
+    "photo_quality_n": "clamp(photo_quality,0,10)/10",
+    "photo_count_n": "min(photo_count,8)/8  (default 3)",
+    "story_n": "min(story_chars,600)/600  (default 120)",
+    "medical_n": "clamp(medical,0,3)/3",
+    "cost_log": "clamp(log(monthly_cost_rm/150)/log(10),-1,1) (default 150)",
+    "breed_popularity": "0-1 (default 0.5)",
+    "shelter_pressure": "0-1 (default 0.5)",
+    "sterilized/vaccinated/special_needs/mixed_breed": "0/1 (default 0)",
+    "species_cat/species_other": "one-hot, dog = reference",
+    "size_medium/size_large": "one-hot, small = reference"
+  },
+  "web_input_map": {
+    "species": "species",
+    "ageMonths": "age_months",
+    "daysWaiting": "days_waiting",
+    "photoQuality": "photo_quality",
+    "medical": "medical",
+    "size": "size",
+    "story": "story_chars = story.length",
+    "monthlyCost": "monthly_cost_rm"
+  },
+  "targets": {
+    "conversion": {
+      "intercept": -1.293083,
+      "coefficients": {
+        "age_log": -0.439468,
+        "young": 0.737161,
+        "senior": -0.483729,
+        "wait_log": -0.175429,
+        "photo_quality_n": 0.475554,
+        "photo_count_n": 0.292009,
+        "story_n": 0.500164,
+        "medical_n": -0.278455,
+        "cost_log": -0.290651,
+        "breed_popularity": 0.287288,
+        "shelter_pressure": -0.076795,
+        "sterilized": 0.199719,
+        "vaccinated": 0.16892,
+        "special_needs": -0.301593,
+        "mixed_breed": -0.103102,
+        "species_cat": 0.045716,
+        "species_other": -0.201531,
+        "size_medium": -0.072575,
+        "size_large": -0.137757
+      },
+      "test_auc_synthetic": 0.6744
+    },
+    "urgency": {
+      "intercept": -1.941728,
+      "coefficients": {
+        "age_log": 0.073012,
+        "young": -0.411384,
+        "senior": 0.748199,
+        "wait_log": 1.526142,
+        "photo_quality_n": -0.281153,
+        "photo_count_n": 0.213735,
+        "story_n": -0.343448,
+        "medical_n": 1.367341,
+        "cost_log": 0.496548,
+        "breed_popularity": 0.117341,
+        "shelter_pressure": 0.538382,
+        "sterilized": 0.019432,
+        "vaccinated": 0.110662,
+        "special_needs": 1.052001,
+        "mixed_breed": 0.157277,
+        "species_cat": 0.144038,
+        "species_other": 0.255729,
+        "size_medium": 0.209134,
+        "size_large": 0.518803
+      },
+      "test_auc_synthetic": 0.7024
+    }
+  },
+  "scoring": "p = sigmoid(intercept + sum(coef * transformed)); rank_score = 0.55*conversion + 0.45*urgency (matches app/model.js weighting)",
+  "rank_weights": {
+    "conversion": 0.55,
+    "urgency": 0.45
+  }
+}

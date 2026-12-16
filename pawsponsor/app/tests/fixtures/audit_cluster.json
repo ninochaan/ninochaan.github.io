@@ -1,0 +1,520 @@
+{
+ "test": {
+  "recommendShare": {
+   "mean": 0.6631,
+   "clusterCi95": [
+    0.6318,
+    0.6934
+   ],
+   "n": 2250,
+   "nClusters": 1408
+  },
+  "recommendShareRowCi95": [
+   0.6436,
+   0.6827
+  ],
+  "meanZeroPriorPtsAll": {
+   "mean": 1.9087,
+   "clusterCi95": [
+    1.7116,
+    2.1139
+   ],
+   "n": 2250,
+   "nClusters": 1408
+  },
+  "meanZeroPriorRowCi95": [
+   1.7425,
+   2.0847
+  ],
+  "meanZeroPriorPtsRecommended": {
+   "mean": 2.8784,
+   "clusterCi95": [
+    2.624,
+    3.1631
+   ],
+   "n": 1492,
+   "nClusters": 1001
+  },
+  "meanExactPtsPriorOnly": {
+   "mean": 4.1161,
+   "clusterCi95": [
+    4.0431,
+    4.1809
+   ],
+   "n": 758,
+   "nClusters": 528
+  },
+  "subgroups": {
+   "cat": {
+    "recommendShare": {
+     "mean": 0.6614,
+     "clusterCi95": [
+      0.6216,
+      0.6996
+     ],
+     "n": 1019,
+     "nClusters": 741
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.8229,
+     "clusterCi95": [
+      1.5528,
+      2.1145
+     ],
+     "n": 1019,
+     "nClusters": 741
+    }
+   },
+   "dog": {
+    "recommendShare": {
+     "mean": 0.6645,
+     "clusterCi95": [
+      0.6208,
+      0.7081
+     ],
+     "n": 1231,
+     "nClusters": 718
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.9797,
+     "clusterCi95": [
+      1.7109,
+      2.2748
+     ],
+     "n": 1231,
+     "nClusters": 718
+    }
+   },
+   "medical>=1": {
+    "recommendShare": {
+     "mean": 0.5467,
+     "clusterCi95": [
+      0.4267,
+      0.6626
+     ],
+     "n": 75,
+     "nClusters": 70
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.42,
+     "clusterCi95": [
+      0.772,
+      2.3562
+     ],
+     "n": 75,
+     "nClusters": 70
+    }
+   },
+   "medical0": {
+    "recommendShare": {
+     "mean": 0.6671,
+     "clusterCi95": [
+      0.6358,
+      0.6975
+     ],
+     "n": 2175,
+     "nClusters": 1367
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.9255,
+     "clusterCi95": [
+      1.7261,
+      2.1361
+     ],
+     "n": 2175,
+     "nClusters": 1367
+    }
+   },
+   "age>=60mo": {
+    "recommendShare": {
+     "mean": 0.5977,
+     "clusterCi95": [
+      0.5,
+      0.7105
+     ],
+     "n": 87,
+     "nClusters": 72
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.1356,
+     "clusterCi95": [
+      0.8245,
+      1.5313
+     ],
+     "n": 87,
+     "nClusters": 72
+    }
+   },
+   "age<12mo": {
+    "recommendShare": {
+     "mean": 0.6619,
+     "clusterCi95": [
+      0.627,
+      0.696
+     ],
+     "n": 1683,
+     "nClusters": 1052
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.8865,
+     "clusterCi95": [
+      1.6702,
+      2.1163
+     ],
+     "n": 1683,
+     "nClusters": 1052
+    }
+   },
+   "photoCount<=2": {
+    "recommendShare": {
+     "mean": 0.8742,
+     "clusterCi95": [
+      0.847,
+      0.9001
+     ],
+     "n": 906,
+     "nClusters": 650
+    },
+    "meanZeroPriorPts": {
+     "mean": 3.9377,
+     "clusterCi95": [
+      3.5392,
+      4.3862
+     ],
+     "n": 906,
+     "nClusters": 650
+    }
+   },
+   "photoCount>=6": {
+    "recommendShare": {
+     "mean": 0.3165,
+     "clusterCi95": [
+      0.264,
+      0.3717
+     ],
+     "n": 357,
+     "nClusters": 247
+    },
+    "meanZeroPriorPts": {
+     "mean": 0.1333,
+     "clusterCi95": [
+      0.1055,
+      0.163
+     ],
+     "n": 357,
+     "nClusters": 247
+    }
+   }
+  },
+  "calibration": {
+   "all": {
+    "n": 2250,
+    "prev": 0.5027,
+    "meanP": 0.5091,
+    "ece": 0.0104,
+    "brier": 0.2212
+   },
+   "cat": {
+    "n": 1019,
+    "prev": 0.5486,
+    "meanP": 0.5508,
+    "ece": 0.0236,
+    "brier": 0.2263
+   },
+   "dog": {
+    "n": 1231,
+    "prev": 0.4647,
+    "meanP": 0.4745,
+    "ece": 0.0165,
+    "brier": 0.217
+   },
+   "medical>=1": {
+    "n": 75,
+    "prev": 0.3467,
+    "meanP": 0.4329,
+    "ece": 0.0939,
+    "brier": 0.2366
+   },
+   "age>=60mo": {
+    "n": 87,
+    "prev": 0.3908,
+    "meanP": 0.4436,
+    "ece": 0.0896,
+    "brier": 0.1859
+   },
+   "age<12mo": {
+    "n": 1683,
+    "prev": 0.5324,
+    "meanP": 0.5454,
+    "ece": 0.0153,
+    "brier": 0.2251
+   },
+   "photoCount<=2": {
+    "n": 906,
+    "prev": 0.479,
+    "meanP": 0.4875,
+    "ece": 0.0232,
+    "brier": 0.2217
+   }
+  }
+ },
+ "val": {
+  "recommendShare": {
+   "mean": 0.6625,
+   "clusterCi95": [
+    0.6314,
+    0.6926
+   ],
+   "n": 2249,
+   "nClusters": 1390
+  },
+  "recommendShareRowCi95": [
+   0.6425,
+   0.6821
+  ],
+  "meanZeroPriorPtsAll": {
+   "mean": 1.9028,
+   "clusterCi95": [
+    1.7122,
+    2.1061
+   ],
+   "n": 2249,
+   "nClusters": 1390
+  },
+  "meanZeroPriorRowCi95": [
+   1.7362,
+   2.0772
+  ],
+  "meanZeroPriorPtsRecommended": {
+   "mean": 2.872,
+   "clusterCi95": [
+    2.6135,
+    3.1513
+   ],
+   "n": 1490,
+   "nClusters": 986
+  },
+  "meanExactPtsPriorOnly": {
+   "mean": 4.075,
+   "clusterCi95": [
+    3.9978,
+    4.1437
+   ],
+   "n": 759,
+   "nClusters": 516
+  },
+  "subgroups": {
+   "cat": {
+    "recommendShare": {
+     "mean": 0.6379,
+     "clusterCi95": [
+      0.5967,
+      0.6757
+     ],
+     "n": 1066,
+     "nClusters": 762
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.8107,
+     "clusterCi95": [
+      1.5501,
+      2.0912
+     ],
+     "n": 1066,
+     "nClusters": 762
+    }
+   },
+   "dog": {
+    "recommendShare": {
+     "mean": 0.6847,
+     "clusterCi95": [
+      0.6424,
+      0.7247
+     ],
+     "n": 1183,
+     "nClusters": 679
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.9857,
+     "clusterCi95": [
+      1.7195,
+      2.2695
+     ],
+     "n": 1183,
+     "nClusters": 679
+    }
+   },
+   "medical>=1": {
+    "recommendShare": {
+     "mean": 0.443,
+     "clusterCi95": [
+      0.3375,
+      0.5513
+     ],
+     "n": 79,
+     "nClusters": 76
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.1506,
+     "clusterCi95": [
+      0.6459,
+      1.8592
+     ],
+     "n": 79,
+     "nClusters": 76
+    }
+   },
+   "medical0": {
+    "recommendShare": {
+     "mean": 0.6705,
+     "clusterCi95": [
+      0.6392,
+      0.7007
+     ],
+     "n": 2170,
+     "nClusters": 1339
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.9301,
+     "clusterCi95": [
+      1.7346,
+      2.1309
+     ],
+     "n": 2170,
+     "nClusters": 1339
+    }
+   },
+   "age>=60mo": {
+    "recommendShare": {
+     "mean": 0.5714,
+     "clusterCi95": [
+      0.4588,
+      0.679
+     ],
+     "n": 84,
+     "nClusters": 77
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.6357,
+     "clusterCi95": [
+      0.9738,
+      2.5224
+     ],
+     "n": 84,
+     "nClusters": 77
+    }
+   },
+   "age<12mo": {
+    "recommendShare": {
+     "mean": 0.6633,
+     "clusterCi95": [
+      0.6256,
+      0.6986
+     ],
+     "n": 1678,
+     "nClusters": 1025
+    },
+    "meanZeroPriorPts": {
+     "mean": 1.9132,
+     "clusterCi95": [
+      1.695,
+      2.1482
+     ],
+     "n": 1678,
+     "nClusters": 1025
+    }
+   },
+   "photoCount<=2": {
+    "recommendShare": {
+     "mean": 0.8805,
+     "clusterCi95": [
+      0.8543,
+      0.9046
+     ],
+     "n": 887,
+     "nClusters": 627
+    },
+    "meanZeroPriorPts": {
+     "mean": 3.9965,
+     "clusterCi95": [
+      3.6023,
+      4.4125
+     ],
+     "n": 887,
+     "nClusters": 627
+    }
+   },
+   "photoCount>=6": {
+    "recommendShare": {
+     "mean": 0.3243,
+     "clusterCi95": [
+      0.2656,
+      0.3817
+     ],
+     "n": 404,
+     "nClusters": 255
+    },
+    "meanZeroPriorPts": {
+     "mean": 0.1324,
+     "clusterCi95": [
+      0.1065,
+      0.1602
+     ],
+     "n": 404,
+     "nClusters": 255
+    }
+   }
+  },
+  "calibration": {
+   "all": {
+    "n": 2249,
+    "prev": 0.5029,
+    "meanP": 0.5071,
+    "ece": 0.0122,
+    "brier": 0.2186
+   },
+   "cat": {
+    "n": 1066,
+    "prev": 0.5469,
+    "meanP": 0.5489,
+    "ece": 0.0124,
+    "brier": 0.2172
+   },
+   "dog": {
+    "n": 1183,
+    "prev": 0.4632,
+    "meanP": 0.4694,
+    "ece": 0.0195,
+    "brier": 0.2199
+   },
+   "medical>=1": {
+    "n": 79,
+    "prev": 0.443,
+    "meanP": 0.4502,
+    "ece": 0.0684,
+    "brier": 0.222
+   },
+   "age>=60mo": {
+    "n": 84,
+    "prev": 0.4762,
+    "meanP": 0.4544,
+    "ece": 0.0754,
+    "brier": 0.2046
+   },
+   "age<12mo": {
+    "n": 1678,
+    "prev": 0.5453,
+    "meanP": 0.5453,
+    "ece": 0.0105,
+    "brier": 0.2253
+   },
+   "photoCount<=2": {
+    "n": 887,
+    "prev": 0.4746,
+    "meanP": 0.4771,
+    "ece": 0.0197,
+    "brier": 0.2198
+   }
+  }
+ }
+}

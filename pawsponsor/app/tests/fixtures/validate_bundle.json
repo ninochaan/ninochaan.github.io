@@ -1,0 +1,13 @@
+{
+  "sisir": 35,
+  "grid": 2000,
+  "withLevers": 2000,
+  "meanExactDeltaPts": 8.57,
+  "meanSaturationGapPts": -0.39,
+  "maxSaturationGapPts": 6.4,
+  "gapPositiveShare": 0.304,
+  "violations": 0,
+  "gapNegativeShare": 0.696,
+  "completeProfileCount": 0,
+  "note": "Synthetic grid of invented profiles; bundle patches only shelter-fixable fields."
+}

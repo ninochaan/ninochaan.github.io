@@ -1,0 +1,238 @@
+{
+ "sisir": 42,
+ "n": 14993,
+ "nRescuers": 5595,
+ "oofOverall": {
+  "n": 14993,
+  "prev": 0.5027,
+  "auc": 0.6759,
+  "ece": 0.0278,
+  "brier": 0.2275,
+  "logloss": 0.6473,
+  "meanCalErr": 0.0163
+ },
+ "subgroupsOof": {
+  "medical": {
+   "n": 515,
+   "prev": 0.4291,
+   "auc": 0.6836,
+   "ece": 0.0769,
+   "brier": 0.2245,
+   "logloss": 0.6417,
+   "meanCalErr": 0.0443
+  },
+  "senior60mo": {
+   "n": 591,
+   "prev": 0.445,
+   "auc": 0.6721,
+   "ece": 0.0488,
+   "brier": 0.2271,
+   "logloss": 0.6483,
+   "meanCalErr": 0.012
+  },
+  "neither": {
+   "n": 13945,
+   "prev": 0.5076,
+   "auc": 0.6746,
+   "ece": 0.0278,
+   "brier": 0.2277,
+   "logloss": 0.6478,
+   "meanCalErr": 0.0155
+  }
+ },
+ "policies": {
+  "warning-only": {
+   "coverage": 1.0,
+   "nAbstained": 0,
+   "retained": {
+    "n": 14993,
+    "prev": 0.5027,
+    "auc": 0.6759,
+    "ece": 0.0278,
+    "brier": 0.2275,
+    "logloss": 0.6473,
+    "meanCalErr": 0.0163
+   },
+   "abstained": null,
+   "eceDiffVsWarning": 0.0,
+   "perFoldEceDiff": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "abstain-medical": {
+   "coverage": 0.9657,
+   "nAbstained": 515,
+   "retained": {
+    "n": 14478,
+    "prev": 0.5053,
+    "auc": 0.6752,
+    "ece": 0.0274,
+    "brier": 0.2276,
+    "logloss": 0.6475,
+    "meanCalErr": 0.0153
+   },
+   "abstained": {
+    "n": 515,
+    "prev": 0.4291,
+    "auc": 0.6836,
+    "ece": 0.0769,
+    "brier": 0.2245,
+    "logloss": 0.6417,
+    "meanCalErr": 0.0443
+   },
+   "eceDiffVsWarning": -0.0005,
+   "perFoldEceDiff": [
+    0.0024,
+    -0.0047,
+    -0.0005,
+    -0.0009,
+    0.0025
+   ]
+  },
+  "abstain-senior": {
+   "coverage": 0.9606,
+   "nAbstained": 591,
+   "retained": {
+    "n": 14402,
+    "prev": 0.5051,
+    "auc": 0.6757,
+    "ece": 0.0281,
+    "brier": 0.2275,
+    "logloss": 0.6472,
+    "meanCalErr": 0.0164
+   },
+   "abstained": {
+    "n": 591,
+    "prev": 0.445,
+    "auc": 0.6721,
+    "ece": 0.0488,
+    "brier": 0.2271,
+    "logloss": 0.6483,
+    "meanCalErr": 0.012
+   },
+   "eceDiffVsWarning": 0.0002,
+   "perFoldEceDiff": [
+    0.0009,
+    0.0026,
+    0.0017,
+    0.0034,
+    0.0018
+   ]
+  },
+  "abstain-medical-or-senior": {
+   "coverage": 0.9301,
+   "nAbstained": 1048,
+   "retained": {
+    "n": 13945,
+    "prev": 0.5076,
+    "auc": 0.6746,
+    "ece": 0.0278,
+    "brier": 0.2277,
+    "logloss": 0.6478,
+    "meanCalErr": 0.0155
+   },
+   "abstained": {
+    "n": 1048,
+    "prev": 0.438,
+    "auc": 0.6792,
+    "ece": 0.0333,
+    "brier": 0.2244,
+    "logloss": 0.6407,
+    "meanCalErr": 0.0266
+   },
+   "eceDiffVsWarning": -0.0001,
+   "perFoldEceDiff": [
+    0.0011,
+    -0.0011,
+    0.0009,
+    0.0019,
+    0.0036
+   ]
+  },
+  "abstain-medical-and-senior": {
+   "coverage": 0.9961,
+   "nAbstained": 58,
+   "retained": {
+    "n": 14935,
+    "prev": 0.503,
+    "auc": 0.6761,
+    "ece": 0.0276,
+    "brier": 0.2273,
+    "logloss": 0.6469,
+    "meanCalErr": 0.0162
+   },
+   "abstained": {
+    "n": 58,
+    "prev": 0.431,
+    "auc": 0.6291,
+    "ece": 0.1808,
+    "brier": 0.2535,
+    "logloss": 0.7282,
+    "meanCalErr": 0.0361
+   },
+   "eceDiffVsWarning": -0.0002,
+   "perFoldEceDiff": [
+    0.0004,
+    -0.001,
+    -0.0017,
+    0.0006,
+    0.0008
+   ]
+  }
+ },
+ "bundleCost": {
+  "abstain-medical": {
+   "nHeldOut": 4499,
+   "nRecommend": 2982,
+   "nDeniedRecommend": 76,
+   "deniedShareOfRecommend": 0.0255,
+   "meanZeroPriorPtsDenied": 2.5974,
+   "foregonePtsPerListing": 0.0439,
+   "heldOutEceRetained": 0.0094,
+   "heldOutEceAll": 0.0096
+  },
+  "abstain-senior": {
+   "nHeldOut": 4499,
+   "nRecommend": 2982,
+   "nDeniedRecommend": 100,
+   "deniedShareOfRecommend": 0.0335,
+   "meanZeroPriorPtsDenied": 2.362,
+   "foregonePtsPerListing": 0.0525,
+   "heldOutEceRetained": 0.0084,
+   "heldOutEceAll": 0.0096
+  },
+  "abstain-medical-or-senior": {
+   "nHeldOut": 4499,
+   "nRecommend": 2982,
+   "nDeniedRecommend": 167,
+   "deniedShareOfRecommend": 0.056,
+   "meanZeroPriorPtsDenied": 2.4593,
+   "foregonePtsPerListing": 0.0913,
+   "heldOutEceRetained": 0.0083,
+   "heldOutEceAll": 0.0096
+  },
+  "abstain-medical-and-senior": {
+   "nHeldOut": 4499,
+   "nRecommend": 2982,
+   "nDeniedRecommend": 9,
+   "deniedShareOfRecommend": 0.003,
+   "meanZeroPriorPtsDenied": 2.5444,
+   "foregonePtsPerListing": 0.0051,
+   "heldOutEceRetained": 0.0092,
+   "heldOutEceAll": 0.0096
+  }
+ },
+ "shipRule": {
+  "checks": {
+   "eceImproves>=0.003": false,
+   "perFoldNeg>=4/5": false,
+   "coverage>=90%": true,
+   "foregone<=0.15pts": true
+  },
+  "shipAbstention": false
+ }
+}

@@ -1,0 +1,89 @@
+{
+  "sisir": 36,
+  "testN": 2250,
+  "baseAucFull": 0.6942,
+  "shippedFullAuc": 0.6945,
+  "bundleShare": 1,
+  "countDist": {
+    "0": 0,
+    "1": 736,
+    "2": 567,
+    "3": 947,
+    "4": 0,
+    "5": 0
+  },
+  "inclusionShareOfTest": {
+    "photo": 1,
+    "photos": 0.5124,
+    "story": 0.5813,
+    "vaccinated": 0,
+    "sterilized": 0
+  },
+  "exactDeltaPts": {
+    "mean": 6.098,
+    "p10": 3.7,
+    "median": 5,
+    "p90": 8.7,
+    "max": 41.1
+  },
+  "gapPts": {
+    "mean": 0.428,
+    "positiveShare": 0.4613,
+    "negativeShare": 0.0476
+  },
+  "violations": 0,
+  "decomposition": {
+    "meanSupportedPts": 1.909,
+    "meanPriorPhotoPts": 4.189,
+    "sumCheckMaxErr": 7.105427357601002e-15,
+    "rareComboShare": 0.4209,
+    "healthExcludedShare": 0.828
+  },
+  "supportedOnlyDeltaFromPhoto9": {
+    "mean": 1.908,
+    "median": 0.8
+  },
+  "trainSupport": {
+    "trainN": 10494,
+    "photos6": 0.1676,
+    "story300": 0.403,
+    "vacc": 0.3891,
+    "steril": 0.201,
+    "photos6_story300": 0.1039,
+    "allFour": 0.0212,
+    "photos6_story300_vacc_steril_youngCat": null,
+    "allFour_cat_young": {
+      "n": 3491,
+      "share": 0.0074
+    },
+    "allFour_cat_older": {
+      "n": 1285,
+      "share": 0.0475
+    },
+    "allFour_dog_young": {
+      "n": 3720,
+      "share": 0.0091
+    },
+    "allFour_dog_older": {
+      "n": 1998,
+      "share": 0.0506
+    }
+  },
+  "observedComplete": {
+    "photos6_story300": {
+      "n": 230,
+      "adoptRate": 0.4565
+    },
+    "rest": {
+      "n": 2020,
+      "adoptRate": 0.5079
+    }
+  },
+  "healthExcluded": {
+    "vaccOfferedNotInBundle": 1332,
+    "sterilOfferedNotInBundle": 1777,
+    "sterilInBundleYoung_le2mo": 0,
+    "vaccInBundle": 0,
+    "sterilInBundle": 0
+  }
+}

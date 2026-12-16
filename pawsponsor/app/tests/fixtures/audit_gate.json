@@ -1,0 +1,14 @@
+{
+ "n": 2250,
+ "recommendShare": 0.6631,
+ "priorOnlyShare": 0.3369,
+ "completeShare": 0,
+ "meanSupportedAll": 1.909,
+ "meanSupportedRecommended": 2.878,
+ "meanZeroPriorAll": 1.909,
+ "meanZeroPriorRecommended": 2.878,
+ "meanExactPriorOnly": 4.116,
+ "meanSupportedPriorOnly": 0,
+ "gatedTextHasDoNotPlan": true,
+ "recTextHasGate": true
+}

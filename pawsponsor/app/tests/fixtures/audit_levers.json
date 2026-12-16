@@ -1,0 +1,102 @@
+{
+  "sisir": 38,
+  "testN": 2250,
+  "trainN": 10494,
+  "levers": {
+    "photo": {
+      "label": "photo quality ->9/10 (PRIOR, no starter field)",
+      "offeredN": 2250,
+      "offeredShare": 1,
+      "positiveShareOfOffered": 1,
+      "inBundleN": 2250,
+      "meanDeltaPtsOffered": 4.18,
+      "meanDeltaBootCI95": [
+        4.15,
+        4.19
+      ],
+      "medianDeltaPtsOffered": 4.42,
+      "p10DeltaPts": 3.25,
+      "p90DeltaPts": 4.77,
+      "meanDeltaPtsPositiveOnly": 4.18,
+      "trainSupportShare": null,
+      "supportNote": "starter has no photo-quality field; measured support = 0 rows"
+    },
+    "photos": {
+      "label": "photo count ->6",
+      "offeredN": 1893,
+      "offeredShare": 0.8413,
+      "positiveShareOfOffered": 0.6091,
+      "inBundleN": 1153,
+      "meanDeltaPtsOffered": 1.41,
+      "meanDeltaBootCI95": [
+        1.21,
+        1.57
+      ],
+      "medianDeltaPtsOffered": 0.36,
+      "p10DeltaPts": -1.06,
+      "p90DeltaPts": 3.82,
+      "meanDeltaPtsPositiveOnly": 2.85,
+      "trainSupportShare": 0.1676,
+      "supportNote": "share of train listings already at 6+ photos"
+    },
+    "story": {
+      "label": "story ->300 chars / 56 words",
+      "offeredN": 1321,
+      "offeredShare": 0.5871,
+      "positiveShareOfOffered": 0.9902,
+      "inBundleN": 1308,
+      "meanDeltaPtsOffered": 1.46,
+      "meanDeltaBootCI95": [
+        1.43,
+        1.51
+      ],
+      "medianDeltaPtsOffered": 1.39,
+      "p10DeltaPts": 0.28,
+      "p90DeltaPts": 2.71,
+      "meanDeltaPtsPositiveOnly": 1.48,
+      "trainSupportShare": 0.403,
+      "supportNote": "share of train listings with 300+ char story"
+    },
+    "vaccinated": {
+      "label": "mark vaccinated (if true)",
+      "offeredN": 1332,
+      "offeredShare": 0.592,
+      "positiveShareOfOffered": 0,
+      "inBundleN": 0,
+      "meanDeltaPtsOffered": -1.34,
+      "meanDeltaBootCI95": [
+        -1.36,
+        -1.32
+      ],
+      "medianDeltaPtsOffered": -1.48,
+      "p10DeltaPts": -1.64,
+      "p90DeltaPts": -0.83,
+      "meanDeltaPtsPositiveOnly": null,
+      "trainSupportShare": 0.3891,
+      "supportNote": "share of train marked vaccinated; association confounded"
+    },
+    "sterilized": {
+      "label": "mark sterilized (if true)",
+      "offeredN": 1777,
+      "offeredShare": 0.7898,
+      "positiveShareOfOffered": 0.009,
+      "inBundleN": 0,
+      "meanDeltaPtsOffered": -10.43,
+      "meanDeltaBootCI95": [
+        -10.53,
+        -10.26
+      ],
+      "medianDeltaPtsOffered": -11.86,
+      "p10DeltaPts": -14.43,
+      "p90DeltaPts": -4.75,
+      "meanDeltaPtsPositiveOnly": 1.32,
+      "trainSupportShare": 0.201,
+      "supportNote": "share of train marked sterilized; association confounded"
+    }
+  },
+  "jointSupport": {
+    "photos6AndStory300TrainShare": 0.1039,
+    "allFourTrainShare": 0.0212,
+    "note": "model counterfactual target state prevalence in train; not a causal lift estimate"
+  }
+}
