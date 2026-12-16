@@ -116,7 +116,7 @@ async function freshAccessToken(session) {
 }
 function clientFor(session) {
   return new HevyClient({
-    config: CONFIG,
+    config: CONFIG, fetchFn: fetch,
     getAccessToken: () => freshAccessToken(session),
   });
 }
